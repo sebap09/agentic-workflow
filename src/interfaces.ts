@@ -1,10 +1,16 @@
-import Anthropic from "@anthropic-ai/sdk";
 export interface AgentClient {
-    sendMessage: (message: string, outputFormat: Anthropic.Messages.JSONOutputFormat) => any;
-    parseMessage: (message: string, outputFormat: Anthropic.Messages.JSONOutputFormat) => any;
+    sendMessage: (params: AgentParams) => any;
+    parseMessage: (params: AgentParams) => any;
 }
 
 export interface PromptVariables {
   language: string;
 }
 
+export interface AgentParams {
+    systemPrompt: string;
+    maxTokens: number;
+    model: string;
+    messages: any;
+    outputConfigZodSchema: any;
+}

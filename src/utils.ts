@@ -1,4 +1,4 @@
- import * as fs from 'fs/promises';
+import { readFileSync } from 'fs';
  import * as path from 'path';
  import * as YAML from 'yaml';
  import { fileURLToPath } from 'url';
@@ -10,12 +10,12 @@ interface PromptYamlStructure {
   content: string;
 }
 
- export const loadPromptFromYaml = async (promptName: string, variables: Record<string, string | number | boolean>): Promise<string> => {
+ export const loadPromptFromYamlSync = (promptName: string, variables: Record<string, string | number | boolean>): string => {
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = path.dirname(__filename);
     const filePath = path.join(__dirname, 'prompts', `${promptName}.yaml`);
 
-    const rawYaml = await fs.readFile(filePath, 'utf-8');
+    const rawYaml = readFileSync(filePath, 'utf-8');
 
     const parsedData = YAML.parse(rawYaml) as PromptYamlStructure;
     let promptTemplate = parsedData.content;

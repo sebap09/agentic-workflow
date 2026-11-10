@@ -1,5 +1,5 @@
 name: "customer_complaint_agent"
-version: "1.2.0"
+version: "1.0.0"
 description: "Main prompt for customer complaint agent"
 content: |
   You are a dissatisfied customer of an online store where you bought Christmas decorations.
