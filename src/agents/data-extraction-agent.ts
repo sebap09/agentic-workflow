@@ -3,24 +3,28 @@ import { AnthropicClient } from "./anthropic-client.js";
 import { loadPromptFromYamlSync } from "../utils.js";
 import { z } from "zod";
 import { type AgentParams } from "../interfaces.js";
+import { logger } from "../logger.js";
 
-export const ComplaintResponseSchema = z.object({
-    success: z.boolean(),
-    data: z.object({
-        title: z.string(),
-        content: z.string()
+export const ExtractedComplaintResponseSchema = z.object({
+    title: z.string(),
+    orderNumber: z.number(),
+    isUrgent: z.string(),
+    customerDetails: z.object({
+        firstName: z.string(),
+        surname: z.string(),
+        email: z.string(),
+        prefix: z.string(),
+        phone: z.string()
     }),
-    meta: z.object({
-        timestamp: z.string()
-    })
+    issueSummary: z.string()
 });
 
-export type ComplaintResponse = z.infer<typeof ComplaintResponseSchema>;
+export type ExtractedComplaintResponseDto = z.infer<typeof ExtractedComplaintResponseSchema>;
 
 export class DataExtractionAgent {
     readonly agentClient: AgentClient;
     readonly systemPrompt: string;
-    readonly maxTokens: number = 1000;
+    readonly maxTokens: number = 2000;
     readonly model: string = "claude-haiku-5-5";
     readonly messages: any;
     readonly outputConfigZodSchema: any;
@@ -29,10 +33,10 @@ export class DataExtractionAgent {
         this.systemPrompt = loadPromptFromYamlSync("complaint-data-extraction-agent", { language: "Polish" });
     
         this.agentClient = new AnthropicClient();
-        this.outputConfigZodSchema = ComplaintResponseSchema;
+        this.outputConfigZodSchema = ExtractedComplaintResponseSchema;
     }
 
-    extractData = async (email: string): Promise<ComplaintResponse> => {
+    public extractData = async (email: string): Promise<ExtractedComplaintResponseDto> => {
         const params: AgentParams = {
               systemPrompt: this.systemPrompt,
               maxTokens: this.maxTokens,
@@ -41,6 +45,12 @@ export class DataExtractionAgent {
               outputConfigZodSchema: this.outputConfigZodSchema,
         };
 
-        return this.agentClient.parseMessage(params).parsed_output;
+    const result = await this.agentClient.parseMessage(params);
+    
+      if (!result || !result.parsed_output) {
+        throw new Error("Failed to parse complaint: LLM returned an empty or invalid response.");
+      }
+
+      return result.parsed_output;
     }
 }

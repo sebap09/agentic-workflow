@@ -1,6 +1,7 @@
+import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import { type ComplaintResponseDto } from './services/compliant-service.js';
-import { type ExtractedComplaintResponseDto } from './services/workflow-service.js';
+import { type ExtractedComplaintResponseDto } from './agents/data-extraction-agent.js';
 import { logger } from './logger.js';
 import { ComplaintService } from './services/compliant-service.js';
 import { WorkflowService } from './services/workflow-service.js';
@@ -47,6 +48,7 @@ complaintApp.listen(COMPLAINT_APP_PORT, () => {
   logger.info(`Complaint app server running on port http://localhost:${COMPLAINT_APP_PORT}`);
 });
 
+//request trwa obecnie z 11s
 workflowApp.listen(WORKFLOW_APP_PORT, () => {
   logger.info(`Workflow app server running on port http://localhost:${WORKFLOW_APP_PORT}`);
 });

@@ -37,6 +37,12 @@ export class ComplaintAgent {
           outputConfigZodSchema: this.outputConfigZodSchema,
         };
 
-      return this.agentClient.parseMessage(params).parsed_output;
+      const result = await this.agentClient.parseMessage(params);
+
+      if (!result || !result.parsed_output) {
+        throw new Error("Failed to parse complaint: LLM returned an empty or invalid response.");
+      }
+
+      return result.parsed_output;
     }
 }

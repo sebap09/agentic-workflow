@@ -4,7 +4,7 @@ import { ComplaintAgent } from "../agents/complaint-agent.js";
 import { type ComplaintEmail } from "../agents/complaint-agent.js";
 import { ComplaintEmailSchema } from '../agents/complaint-agent.js';
 
-const ComplaintResponseSchema = ComplaintEmailSchema
+export const ComplaintResponseSchema = ComplaintEmailSchema
     .transform((data) => {
         return {
             success: true,

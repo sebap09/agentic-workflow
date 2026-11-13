@@ -2,26 +2,24 @@ import { z } from 'zod';
 import { logger } from "../logger.js";
 import axios from "axios";
 import { DataExtractionAgent } from "../agents/data-extraction-agent.js";
-import { type ComplaintResponse } from "../agents/data-extraction-agent.js";
-import { ComplaintResponseSchema } from "../agents/data-extraction-agent.js";
+import { type ExtractedComplaintResponseDto } from '../agents/data-extraction-agent.js';
+import { ExtractedComplaintResponseSchema } from '../agents/data-extraction-agent.js';
 
-const ExtractedComplaintResponseSchema = z.object({
-    title: z.string(),
-    orderNumber: z.number(),
-    isUrgent: z.boolean(),
-    customerDetails: z.object({
-        firstName: z.string(),
-        surname: z.string(),
-        email: z.string(),
-        phone: z.string()
+const ComplaintApiResponseSchema = z.object({
+    success: z.boolean(),
+    data: z.object({
+        title: z.string(),
+        content: z.string()
     }),
-    issueSummary: z.string()
+    meta: z.object({
+        timestamp: z.string()
+    })
 });
 
-export type ExtractedComplaintResponseDto = z.infer<typeof ExtractedComplaintResponseSchema>;
+type ComplaintResponseApiDto = z.infer<typeof ComplaintApiResponseSchema>;
 
 export class WorkflowService {
-    readonly complaintApiUrl: string = "https:localhost:3001/";
+    readonly complaintApiUrl: string = "http://localhost:3000/complaint";
 
     readonly dataExtractionAgent: DataExtractionAgent;
 
@@ -29,23 +27,28 @@ export class WorkflowService {
         this.dataExtractionAgent = new DataExtractionAgent();
     }
 
-    getExtractedComplaint = async (): Promise<ExtractedComplaintResponseDto> => {
-        const email: string = (await this.getComplaint()).data.content;
+    public getExtractedComplaint = async (): Promise<ExtractedComplaintResponseDto> => {
+        const complaint: ComplaintResponseApiDto = await this.getComplaint();
+        const title: string = complaint.data.title;
+        const email: string = complaint.data.content;
 
-        const agentRespose = await this.dataExtractionAgent.extractData(email);
+        const agentRespose = (await this.dataExtractionAgent.extractData(this.concatTitleWithEmail(title, email)));
             
         return ExtractedComplaintResponseSchema.parse(agentRespose);
     }
 
-    getComplaint = async (): Promise<ComplaintResponse> => {
+    private getComplaint = async (): Promise<ComplaintResponseApiDto> => {
         const response = await axios.get(`${this.complaintApiUrl}`);
-        
-        const validationResult = ComplaintResponseSchema.safeParse(response.data);
 
+        const validationResult = ComplaintApiResponseSchema.safeParse(response.data);
         if (!validationResult.success) {
-        throw new Error(`External API schema mismatch: ${validationResult.error.message}`);
+            throw new Error(`External API schema mismatch: ${validationResult.error.message}`);
         }
 
         return validationResult.data;
+    }
+
+    private concatTitleWithEmail(title: string, email: string){
+        return title.concat(email);
     }
 }
