@@ -1,54 +1,60 @@
-import express, { type Request, type Response } from 'express';
-import { customers } from './data/customers.js';
-import { orders } from './data/orders.js';
+import { createMockingService } from './mocking-service/mocking-service.js';
+import express, { type Express, type Request, type Response } from 'express';
+import { ComplaintService } from './complaint-service/compliant-service.js';
+import { logger } from '@agentic-workflow/shared';
+import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
+import { type ComplaintResponseDto } from '../../mock-ecommerce/src/complaint-service/compliant-service.js';
 
-const app = express();
+const app = createMockingService();
 const PORT = Number(process.env.PORT ?? 4000);
 
-app.get('/health', (_req: Request, res: Response) => {
-  res.json({ status: 'ok' });
+const complaintService = new ComplaintService();
+app.get('/complaint', async (req: Request, res: Response) => {
+  try{
+    const responseData: ComplaintResponseDto = await complaintService.getComplaint();
+
+    return res.status(200).json(responseData);
+  } catch (error) {
+    logger.error(error);
+    res.status(500).json({
+      success: false,
+      message: 'Something went wrong'
+    });
+  }
 });
 
-app.get('/customers', (_req: Request, res: Response) => {
-  res.json(customers);
-});
+app.get('/streamed-complaint', async (req: Request, res: Response) => {
+  try{
+    const stream: MessageStream = await complaintService.getStreamedComplaint();
 
-// Looked up by email, the same key DataExtractionAgent.extractData(email) uses.
-app.get('/customers/by-email/:email', (req: Request<{ email: string }>, res: Response) => {
-  const customer = customers.find((c) => c.email === req.params.email);
-  if (!customer) {
-    return res.status(404).json({ error: 'Customer not found' });
-  }
-  return res.json(customer);
-});
+    for await (const event of stream){
+      if (event.type === "message_start"){
+        logger.info(`Message start Input tokens: ${event.message.usage.input_tokens}`);
+        logger.info(`Message start Output tokens: ${event.message.usage.output_tokens}`);
+      }
 
-app.get('/customers/:id/orders', (req: Request<{ id: string }>, res: Response) => {
-  const customerId = Number(req.params.id);
-  if (!customers.some((c) => c.id === customerId)) {
-    return res.status(404).json({ error: 'Customer not found' });
-  }
-  return res.json(orders.filter((o) => o.customerId === customerId));
-});
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta"){
+        res.write(event.delta.text + "");
+        await new Promise((r) => setTimeout(r, 80)); // Simulate delay
+      }
+      
+      if (event.type === "message_delta"){
+        logger.info(`Output tokens: ${event.usage.output_tokens}`);
 
-app.get('/orders/:orderNumber', (req: Request<{ orderNumber: string }>, res: Response) => {
-  const order = orders.find((o) => o.orderNumber === Number(req.params.orderNumber));
-  if (!order) {
-    return res.status(404).json({ error: 'Order not found' });
+        if(event.delta.stop_reason !== "end_turn"){
+          logger.error(event.delta.stop_details);
+          throw new Error("Stream ended unexpectedly!");
+        }
+      }
+    }
+    return res.end();
+  } catch (error) {
+    logger.error(error);
+    res.status(500).json({
+      success: false,
+      message: 'Something went wrong'
+    });
   }
-  return res.json(order);
-});
-
-app.get('/orders/:orderNumber/customer', (req: Request<{ orderNumber: string }>, res: Response) => {
-  const order = orders.find((o) => o.orderNumber === Number(req.params.orderNumber));
-  if (!order) {
-    return res.status(404).json({ error: 'Order not found' });
-  }
-
-  const customer = customers.find((c) => c.id === order.customerId);
-  if (!customer) {
-    return res.status(404).json({ error: 'Customer not found' });
-  }
-  return res.json(customer);
 });
 
 app.listen(PORT, () => {

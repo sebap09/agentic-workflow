@@ -1,7 +1,7 @@
 import type { LogLevel } from "@anthropic-ai/sdk/client";
-import { type AgentClient, type AgentParams } from "../interfaces.js";
+import { type AgentClient, type AgentParams } from "./interfaces.js";
 import Anthropic from "@anthropic-ai/sdk";
-import { logger } from "../logger.js";
+import { logger } from './logger.js';
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { MessageStream } from "@anthropic-ai/sdk/lib/MessageStream.mjs";
 

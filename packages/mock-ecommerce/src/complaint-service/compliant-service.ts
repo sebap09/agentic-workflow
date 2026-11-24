@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { logger } from "../logger.js";
-import { ComplaintAgent } from "../agents/complaint-agent.js";
-import { type ComplaintEmail } from "../agents/complaint-agent.js";
-import { ComplaintEmailSchema } from '../agents/complaint-agent.js';
+import { logger } from '@agentic-workflow/shared';
+import { ComplaintAgent } from "./complaint-agent.js";
+import { type ComplaintEmail } from "./complaint-agent.js";
+import { ComplaintEmailSchema } from './complaint-agent.js';
 import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
 
 export const ComplaintResponseSchema = ComplaintEmailSchema

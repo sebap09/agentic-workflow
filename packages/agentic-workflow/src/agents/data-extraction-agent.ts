@@ -1,9 +1,6 @@
-import { type AgentClient } from "../interfaces.js";
-import { AnthropicClient } from "./anthropic-client.js";
-import { loadPromptFromYamlSync } from "../utils.js";
+import { AnthropicClient, loadPromptFromYamlSync, logger, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
+import { fileURLToPath } from "url";
 import { z } from "zod";
-import { type AgentParams } from "../interfaces.js";
-import { logger } from "../logger.js";
 
 export const ExtractedComplaintResponseSchema = z.object({
     title: z.string(),
@@ -30,7 +27,7 @@ export class DataExtractionAgent {
     readonly outputConfigZodSchema: any;
     
     constructor(){
-        this.systemPrompt = loadPromptFromYamlSync("complaint-data-extraction-agent", { language: "Polish" });
+        this.systemPrompt = loadPromptFromYamlSync("complaint-data-extraction-agent", { language: "Polish" }, fileURLToPath(new URL("../prompts", import.meta.url)));
     
         this.agentClient = new AnthropicClient();
         this.outputConfigZodSchema = ExtractedComplaintResponseSchema;

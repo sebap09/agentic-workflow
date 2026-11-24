@@ -1,9 +1,6 @@
-import { logger } from "../logger.js";
-import { AnthropicClient } from "./anthropic-client.js";
-import { type AgentClient } from "../interfaces.js";
-import { loadPromptFromYamlSync } from "../utils.js";
+import { AnthropicClient, loadPromptFromYamlSync, logger, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
+import { fileURLToPath } from "url";
 import { z } from 'zod';
-import { type AgentParams } from "../interfaces.js";
 import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
 
 export const ComplaintEmailSchema = z.object({
@@ -22,7 +19,7 @@ export class ComplaintAgent {
     readonly outputConfigZodSchema: any;
 
     constructor(){
-        this.systemPrompt = loadPromptFromYamlSync("customer-complaint-agent", { language: "Polish" });
+        this.systemPrompt = loadPromptFromYamlSync("customer-complaint-agent", { language: "Polish" }, fileURLToPath(new URL(".", import.meta.url)));
 
         this.agentClient = new AnthropicClient();
         this.messages = [{"role": "user", "content": "Begin"}];

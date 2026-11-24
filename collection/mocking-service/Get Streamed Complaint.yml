@@ -1,11 +1,11 @@
 info:
   name: Get Streamed Complaint
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: GET
-  url: localhost:3000/streamed-complaint
+  url: localhost:4000/streamed-complaint
   auth: inherit
 
 settings:

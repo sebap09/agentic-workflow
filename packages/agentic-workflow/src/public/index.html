@@ -9,7 +9,7 @@
 
     document.getElementById('start').addEventListener('click', async () => {
       output.textContent = '';
-      const response = await fetch('/streamed-complaint');
+      const response = await fetch('/workflow-streamed-complaint');
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { logger } from "../logger.js";
+import { logger } from '@agentic-workflow/shared';
 import axios from "axios";
+import { type Readable } from 'node:stream';
 import { DataExtractionAgent } from "../agents/data-extraction-agent.js";
 import { type ExtractedComplaintResponseDto } from '../agents/data-extraction-agent.js';
 import { ExtractedComplaintResponseSchema } from '../agents/data-extraction-agent.js';
@@ -20,7 +21,7 @@ const ComplaintApiResponseSchema = z.object({
 type ComplaintResponseApiDto = z.infer<typeof ComplaintApiResponseSchema>;
 
 export class WorkflowService {
-    readonly complaintApiUrl: string = "http://localhost:3000/complaint";
+    readonly complaintApiUrl: string = "http://localhost:4000";
 
     readonly dataExtractionAgent: DataExtractionAgent;
 
@@ -41,8 +42,16 @@ export class WorkflowService {
         return parsedResponse;
     }
 
+    public getStreamedComplaint = async (): Promise<Readable> => {
+        const response = await axios.get<Readable>(
+            `${this.complaintApiUrl}/streamed-complaint`,
+            { responseType: 'stream' }
+        );
+        return response.data;
+    }
+
     private getComplaint = async (): Promise<ComplaintResponseApiDto> => {
-        const response = await axios.get(`${this.complaintApiUrl}`);
+        const response = await axios.get(`${this.complaintApiUrl}/complaint`);
 
         const validationResult = ComplaintApiResponseSchema.safeParse(response.data);
         if (!validationResult.success) {

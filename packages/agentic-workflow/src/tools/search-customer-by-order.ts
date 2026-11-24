@@ -1,5 +1,5 @@
 import axios from "axios";
-import { logger } from "../logger.js";
+import { logger } from '@agentic-workflow/shared';
 
 const ECOMMERCE_API_URL = "http://localhost:4000";
 
