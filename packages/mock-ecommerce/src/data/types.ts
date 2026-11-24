@@ -1,3 +1,5 @@
+export type LoyaltyLevel = 'bronze' | 'silver' | 'gold';
+
 export interface Customer {
   id: number;
   prefix: string;
@@ -5,6 +7,7 @@ export interface Customer {
   surname: string;
   email: string;
   phone: string;
+  loyaltyLevel: LoyaltyLevel;
 }
 
 export interface OrderItem {

@@ -1,0 +1,23 @@
+import axios from "axios";
+import { logger } from "../logger.js";
+
+const ECOMMERCE_API_URL = "http://localhost:4000";
+
+export const callECommerceSearchByOrderNumberEndpoint = async (orderNumber: string) => {
+    const ecommerceClient = axios.create({
+        baseURL: ECOMMERCE_API_URL,
+    });
+
+    try {
+        const result = await ecommerceClient.get(`/orders/${encodeURIComponent(orderNumber)}`);
+        logger.info(result.data);
+    }
+    catch (error) {
+        if (axios.isAxiosError(error)) {
+            logger.error(`E-commerce search by order number failed: ${error.message}`);
+        }
+        else {
+            logger.error({ err: error }, "Unexpected error during e-commerce search by order number");
+        }
+    }
+}

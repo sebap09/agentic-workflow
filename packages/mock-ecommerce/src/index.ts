@@ -38,6 +38,19 @@ app.get('/orders/:orderNumber', (req: Request<{ orderNumber: string }>, res: Res
   return res.json(order);
 });
 
+app.get('/orders/:orderNumber/customer', (req: Request<{ orderNumber: string }>, res: Response) => {
+  const order = orders.find((o) => o.orderNumber === Number(req.params.orderNumber));
+  if (!order) {
+    return res.status(404).json({ error: 'Order not found' });
+  }
+
+  const customer = customers.find((c) => c.id === order.customerId);
+  if (!customer) {
+    return res.status(404).json({ error: 'Customer not found' });
+  }
+  return res.json(customer);
+});
+
 app.listen(PORT, () => {
   console.log(`Mock e-commerce API running on http://localhost:${PORT}`);
 });
