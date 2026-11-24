@@ -1,8 +1,9 @@
+import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const DB_PATH = process.env.DB_PATH ?? './data/app.db';
+const DB_PATH = process.env.DB_PATH ?? fileURLToPath(new URL('../../data/app.db', import.meta.url));
 
 mkdirSync(dirname(DB_PATH), { recursive: true });
 
@@ -24,6 +25,25 @@ db.exec(`
     customer_prefix TEXT NOT NULL,
     customer_phone TEXT NOT NULL,
     issue_summary TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+`);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS customers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prefix TEXT NOT NULL,
+    first_name TEXT NOT NULL,
+    surname TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    phone TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_number INTEGER NOT NULL UNIQUE,
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 `);
