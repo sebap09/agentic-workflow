@@ -28,14 +28,14 @@ export class ComplaintService {
         this.complaintAgent = new ComplaintAgent();
     }
 
-     getComplaint = async () => {
-        const complaint: ComplaintEmail = await this.complaintAgent.generateComplaint();
+    getComplaint = async (orderData?: string) => {
+        const complaint: ComplaintEmail = await this.complaintAgent.generateComplaint(orderData);
         logger.info(complaint);
         
         return ComplaintResponseSchema.parse(complaint);
     }
 
-    getStreamedComplaint = async (): Promise<MessageStream> => {
-        return this.complaintAgent.generateStreamedComplaint();
+    getStreamedComplaint = async (orderData?: string): Promise<MessageStream> => {
+        return this.complaintAgent.generateStreamedComplaint(orderData);
     }
 }

@@ -5,7 +5,11 @@ info:
 
 http:
   method: GET
-  url: localhost:4000/streamed-complaint
+  url: localhost:4000/streamed-complaint?order=158915
+  params:
+    - name: order
+      value: "158915"
+      type: query
   auth: inherit
 
 settings:

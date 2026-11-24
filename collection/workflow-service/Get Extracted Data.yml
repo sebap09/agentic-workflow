@@ -5,7 +5,11 @@ info:
 
 http:
   method: GET
-  url: localhost:3000/extract
+  url: localhost:3000/extract?order=158915
+  params:
+    - name: order
+      value: "158915"
+      type: query
   auth: inherit
 
 settings:

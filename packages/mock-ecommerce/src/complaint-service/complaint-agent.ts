@@ -13,7 +13,7 @@ export type ComplaintEmail = z.infer<typeof ComplaintEmailSchema>;
 export class ComplaintAgent {
     readonly agentClient: AgentClient;
     readonly systemPrompt: string;
-    readonly maxTokens: number = 1000;
+    readonly maxTokens: number = 2000;
     readonly model: string = "claude-haiku-5-5";
     readonly messages: any;
     readonly outputConfigZodSchema: any;
@@ -26,9 +26,9 @@ export class ComplaintAgent {
         this.outputConfigZodSchema = ComplaintEmailSchema;
     }
 
-    generateComplaint = async (): Promise<ComplaintEmail> => {
+    public generateComplaint = async (orderData?: string): Promise<ComplaintEmail> => {
       const params: AgentParams = {
-          systemPrompt: this.systemPrompt,
+          systemPrompt: !orderData ? this.systemPrompt : this.injectOrderData(orderData),
           maxTokens: this.maxTokens,
           model: this.model,
           messages: this.messages,
@@ -38,20 +38,27 @@ export class ComplaintAgent {
       const result = await this.agentClient.parseMessage(params);
 
       if (!result || !result.parsed_output) {
+        console.log(result)
         throw new Error("Failed to parse complaint: LLM returned an empty or invalid response.");
       }
 
       return result.parsed_output;
     }
 
-    generateStreamedComplaint = async (): Promise<MessageStream> => {
+    public generateStreamedComplaint = async (orderData?: string): Promise<MessageStream> => {
       const params: AgentParams = {
-          systemPrompt: this.systemPrompt,
+          systemPrompt: !orderData ? this.systemPrompt : this.injectOrderData(orderData),
           maxTokens: this.maxTokens,
           model: this.model,
           messages: this.messages,
         };
 
       return this.agentClient.streamMessage(params);
+    }
+
+    private injectOrderData = (orderData: string): string => {
+      const prompt = loadPromptFromYamlSync("customer-complaint-agent-based-on-mocked-order", { language: "Polish", supplied_order_data: orderData }, fileURLToPath(new URL(".", import.meta.url)));
+      console.log(prompt);
+      return prompt;
     }
 }

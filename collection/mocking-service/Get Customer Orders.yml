@@ -1,0 +1,20 @@
+info:
+  name: Get Customer Orders
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: localhost:4000/customers/:id/orders
+  params:
+    - name: id
+      value: "1"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

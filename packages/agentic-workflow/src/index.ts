@@ -16,7 +16,7 @@ workflowApp.use(express.static(path.join(__dirname, 'public')));
 
 const workflowService = new WorkflowService();
 
-// http://localhost:3000/index.html
+// used by http://localhost:3000/index.html
 workflowApp.get('/workflow-streamed-complaint', async (req: Request, res: Response) => {
   try{
     const upstream: Readable = await workflowService.getStreamedComplaint();
@@ -41,7 +41,8 @@ workflowApp.get('/workflow-streamed-complaint', async (req: Request, res: Respon
 
 workflowApp.get('/extract', async (req: Request, res: Response) => {
   try{
-    const responseData: ExtractedComplaintResponseDto = await workflowService.getExtractedComplaint();
+    const orderNumber = String(req.query.order);
+    const responseData: ExtractedComplaintResponseDto = await workflowService.getExtractedComplaint(orderNumber);
 
     return res.status(200).json(responseData);
   } catch (error) {

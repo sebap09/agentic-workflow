@@ -29,8 +29,8 @@ export class WorkflowService {
         this.dataExtractionAgent = new DataExtractionAgent();
     }
 
-    public getExtractedComplaint = async (): Promise<ExtractedComplaintResponseDto> => {
-        const complaint: ComplaintResponseApiDto = await this.getComplaint();
+    public getExtractedComplaint = async (orderNumber?: number): Promise<ExtractedComplaintResponseDto> => {
+        const complaint: ComplaintResponseApiDto = await this.getComplaint(orderNumber);
         const title: string = complaint.data.title;
         const email: string = complaint.data.content;
 
@@ -42,16 +42,16 @@ export class WorkflowService {
         return parsedResponse;
     }
 
-    public getStreamedComplaint = async (): Promise<Readable> => {
+    public getStreamedComplaint = async (orderNumber?: number): Promise<Readable> => {
         const response = await axios.get<Readable>(
-            `${this.complaintApiUrl}/streamed-complaint`,
+            `${this.complaintApiUrl}/streamed-complaint?order=${orderNumber}`,
             { responseType: 'stream' }
         );
         return response.data;
     }
 
-    private getComplaint = async (): Promise<ComplaintResponseApiDto> => {
-        const response = await axios.get(`${this.complaintApiUrl}/complaint`);
+    private getComplaint = async (orderNumber?: number): Promise<ComplaintResponseApiDto> => {
+        const response = await axios.get(`${this.complaintApiUrl}/complaint?order=${orderNumber}`);
 
         const validationResult = ComplaintApiResponseSchema.safeParse(response.data);
         if (!validationResult.success) {
