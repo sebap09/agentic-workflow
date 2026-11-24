@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  <button id="start">Stream Text</button>
+  <pre id="output"></pre>
+
+  <script>
+    const output = document.getElementById('output');
+
+    document.getElementById('start').addEventListener('click', async () => {
+      output.textContent = '';
+      const response = await fetch('/streamed-complaint');
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        // stream: true ensures multi-byte characters aren't split mid-chunk
+        output.append(decoder.decode(value, { stream: true }));
+      }
+    });
+  </script>
+</body>
+</html>

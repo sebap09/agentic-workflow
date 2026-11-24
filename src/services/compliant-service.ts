@@ -3,6 +3,7 @@ import { logger } from "../logger.js";
 import { ComplaintAgent } from "../agents/complaint-agent.js";
 import { type ComplaintEmail } from "../agents/complaint-agent.js";
 import { ComplaintEmailSchema } from '../agents/complaint-agent.js';
+import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
 
 export const ComplaintResponseSchema = ComplaintEmailSchema
     .transform((data) => {
@@ -32,5 +33,9 @@ export class ComplaintService {
         logger.info(complaint);
         
         return ComplaintResponseSchema.parse(complaint);
+    }
+
+    getStreamedComplaint = async (): Promise<MessageStream> => {
+        return this.complaintAgent.generateStreamedComplaint();
     }
 }

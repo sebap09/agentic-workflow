@@ -4,6 +4,7 @@ import { type AgentClient } from "../interfaces.js";
 import { loadPromptFromYamlSync } from "../utils.js";
 import { z } from 'zod';
 import { type AgentParams } from "../interfaces.js";
+import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
 
 export const ComplaintEmailSchema = z.object({
     title: z.string(),
@@ -44,5 +45,16 @@ export class ComplaintAgent {
       }
 
       return result.parsed_output;
+    }
+
+    generateStreamedComplaint = async (): Promise<MessageStream> => {
+      const params: AgentParams = {
+          systemPrompt: this.systemPrompt,
+          maxTokens: this.maxTokens,
+          model: this.model,
+          messages: this.messages,
+        };
+
+      return this.agentClient.streamMessage(params);
     }
 }

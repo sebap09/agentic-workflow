@@ -1,6 +1,7 @@
 export interface AgentClient {
     sendMessage: (params: AgentParams) => any;
     parseMessage: (params: AgentParams) => any;
+    streamMessage: (params: AgentParams) => any;
 }
 
 export interface PromptVariables {
@@ -12,5 +13,5 @@ export interface AgentParams {
     maxTokens: number;
     model: string;
     messages: any;
-    outputConfigZodSchema: any;
+    outputConfigZodSchema?: any;
 }

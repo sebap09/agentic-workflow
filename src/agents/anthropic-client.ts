@@ -3,6 +3,7 @@ import { type AgentClient, type AgentParams } from "../interfaces.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { logger } from "../logger.js";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import type { MessageStream } from "@anthropic-ai/sdk/lib/MessageStream.mjs";
 
 export class AnthropicClient implements AgentClient {
   readonly anthropicClient: Anthropic;
@@ -44,5 +45,16 @@ export class AnthropicClient implements AgentClient {
     logger.info(`Output tokens: ${responseMessage.usage.output_tokens}`);
   
     return responseMessage;
+  }
+
+  streamMessage = async (params: AgentParams): Promise<MessageStream> => {
+    const messageParams: Anthropic.MessageCreateParams = {
+      max_tokens: params.maxTokens,
+      system: params.systemPrompt,
+      messages: params.messages,
+      model: params.model
+    };
+
+    return this.anthropicClient.messages.stream(messageParams);
   }
 }
