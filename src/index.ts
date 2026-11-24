@@ -38,7 +38,6 @@ complaintApp.get('/complaint', async (req: Request, res: Response) => {
 // http://localhost:3000/index.html
 complaintApp.get('/streamed-complaint', async (req: Request, res: Response) => {
   try{
-    // const responseData: ComplaintResponseDto = await complaintService.getStreamedComplaint();
     const stream: MessageStream = await complaintService.getStreamedComplaint();
 
     for await (const event of stream){

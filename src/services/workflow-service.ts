@@ -4,6 +4,7 @@ import axios from "axios";
 import { DataExtractionAgent } from "../agents/data-extraction-agent.js";
 import { type ExtractedComplaintResponseDto } from '../agents/data-extraction-agent.js';
 import { ExtractedComplaintResponseSchema } from '../agents/data-extraction-agent.js';
+import { saveExtractedComplaint } from '../db/db-service.js';
 
 const ComplaintApiResponseSchema = z.object({
     success: z.boolean(),
@@ -33,8 +34,11 @@ export class WorkflowService {
         const email: string = complaint.data.content;
 
         const agentRespose = (await this.dataExtractionAgent.extractData(this.concatTitleWithEmail(title, email)));
-            
-        return ExtractedComplaintResponseSchema.parse(agentRespose);
+        
+        const parsedResponse = ExtractedComplaintResponseSchema.parse(agentRespose);
+        saveExtractedComplaint(parsedResponse);
+
+        return parsedResponse;
     }
 
     private getComplaint = async (): Promise<ComplaintResponseApiDto> => {
