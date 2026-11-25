@@ -6,6 +6,7 @@ import { WorkflowService } from './services/workflow-service.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type Readable } from 'node:stream';
+import { type ComplaintResponseApiDto, type SuggestedNextStepsDto } from './services/workflow-service.js';
 
 const workflowApp = express();
 const WORKFLOW_APP_PORT = 3000;
@@ -41,8 +42,31 @@ workflowApp.get('/workflow-streamed-complaint', async (req: Request, res: Respon
 
 workflowApp.get('/extract', async (req: Request, res: Response) => {
   try{
-    const orderNumber = String(req.query.order);
+    const orderNumber = Number(req.query.order);
+    if (Number.isNaN(orderNumber)) {
+      return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
+    }
     const responseData: ExtractedComplaintResponseDto = await workflowService.getExtractedComplaint(orderNumber);
+
+    return res.status(200).json(responseData);
+  } catch (error) {
+    logger.error(error);
+    res.status(500).json({
+      success: false,
+      message: 'Something went wrong'
+    });
+  }
+});
+
+workflowApp.get('/callAssistant', async (req: Request, res: Response) => {
+  try{
+    const orderNumber = Number(req.query.order);
+    if (Number.isNaN(orderNumber)) {
+      return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
+    }
+    const compliant: ComplaintResponseApiDto = await workflowService.getComplaint(orderNumber);
+    await workflowService.extractComplaint(compliant);
+    const responseData: SuggestedNextStepsDto = await workflowService.getSuggestedNextSteps(compliant);
 
     return res.status(200).json(responseData);
   } catch (error) {
