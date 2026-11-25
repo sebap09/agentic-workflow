@@ -61,10 +61,13 @@ export class AnthropicClient implements AgentClient {
   }
 
   public runWithTools = async (params: AgentParams, toolHandlers: ToolHandlers) => {
-    console.log(toolHandlers);
     const messages: Anthropic.MessageParam[] = params.messages;
+    let numberOfIterations: number = 0;
 
     while (true) {
+      logger.info(`Params for agent call nr ${++numberOfIterations}`);
+      logger.info(params);
+      params.messages = messages;
       const response = await this.sendMessageWithTools(params);
 
       messages.push({ role: "assistant", content: response.content });
@@ -75,16 +78,11 @@ export class AnthropicClient implements AgentClient {
 
       //agent decided to not use any tools or response is completed
       if (toolUseBlocks.length === 0) {
-        return response.content
-          .filter((b): b is Anthropic.TextBlock => b.type === "text")
-          .map((b) => b.text)
-          .join("\n");
+        return response;
       }
 
       const toolResults: Anthropic.ToolResultBlockParam[] = [];
 
-      //TODO: debug
-      // Both lookups returned no data on two attempts, so I can't confirm the order value or loyalty tier from our system.
       for (const block of toolUseBlocks) {
         const handler = toolHandlers[block.name];
         if (!handler) {
@@ -99,6 +97,9 @@ export class AnthropicClient implements AgentClient {
 
         try {
           const result = await handler(block.input);
+          logger.info("Tool result: ");
+          logger.info(result);
+
           toolResults.push({
             type: "tool_result",
             tool_use_id: block.id,
@@ -124,9 +125,10 @@ export class AnthropicClient implements AgentClient {
       system: params.systemPrompt,
       messages: params.messages,
       model: params.model,
-      tools: params.tools
+      tools: params.tools,
+      output_config: { format: zodOutputFormat(params.outputConfigZodSchema) }
     };
 
-    return this.anthropicClient.messages.create(messageParams);
+    return await this.anthropicClient.messages.parse(messageParams);
   }
 }

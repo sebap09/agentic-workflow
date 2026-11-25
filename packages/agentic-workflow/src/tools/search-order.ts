@@ -22,8 +22,8 @@ export const getOrderDetailsByOrderNumber = async (orderNumber: string) => {
 
     try {
         const result = await ecommerceClient.get(`/orders/${encodeURIComponent(orderNumber)}`);
-        logger.info("Calling getOrderDetailsByOrderNumber() function");
-        logger.info(result.data);
+
+        return result.data;
     }
     catch (error) {
         if (axios.isAxiosError(error)) {

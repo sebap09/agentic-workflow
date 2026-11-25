@@ -7,6 +7,8 @@ import { type ExtractedComplaintResponseDto } from '../agents/data-extraction-ag
 import { ExtractedComplaintResponseSchema } from '../agents/data-extraction-agent.js';
 import { saveExtractedComplaint } from '../db/db-service.js';
 import { CustomerComplaintAssistant } from '../agents/customer-complaint-assistant.js';
+import { type SuggestedNextStepsDto } from '../agents/customer-complaint-assistant.js';
+import { SuggestedNextStepsSchema } from '../agents/customer-complaint-assistant.js';
 
 const ComplaintApiResponseSchema = z.object({
     success: z.boolean(),
@@ -20,9 +22,6 @@ const ComplaintApiResponseSchema = z.object({
 });
 
 export type ComplaintResponseApiDto = z.infer<typeof ComplaintApiResponseSchema>;
-
-const SuggestedNextStepsSchema = z.string();
-export type SuggestedNextStepsDto = z.infer<typeof SuggestedNextStepsSchema>;
 
 export class WorkflowService {
     readonly complaintApiUrl: string = "http://localhost:4000";
