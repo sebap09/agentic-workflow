@@ -7,7 +7,7 @@ import { OrderDetailsInputSchema, getOrderDetailsByOrderNumber } from "../tools/
 import { CustomerDetailsInputSchema, getCustomerDetailsByOrderNumber } from "../tools/search-customer-by-order.js";
 import { fetchCustomerDetailsTool } from "../tools/search-customer-by-order.js";
 
-export const SuggestedNextStepsSchema = z.object({
+export const AgentSuggestedNextStepsSchema = z.object({
     loyaltyLevel: z.string(),
     orderTotal: z.number(),
     currency: z.string(),
@@ -18,7 +18,7 @@ export const SuggestedNextStepsSchema = z.object({
     }),
 });
 
-export type SuggestedNextStepsDto = z.infer<typeof SuggestedNextStepsSchema>;
+export type AgentSuggestedNextStepsDto = z.infer<typeof AgentSuggestedNextStepsSchema>;
 
 export class CustomerComplaintAssistant {
     readonly agentClient: AgentClient;
@@ -32,7 +32,7 @@ export class CustomerComplaintAssistant {
         this.systemPrompt = loadPromptFromYamlSync("customer-complaint-assistant", { language: "English" }, fileURLToPath(new URL("../prompts", import.meta.url)));
     
         this.agentClient = new AnthropicClient();
-        this.outputConfigZodSchema = SuggestedNextStepsSchema;
+        this.outputConfigZodSchema = AgentSuggestedNextStepsSchema;
     }
 
     public suggestNextSteps = async (complaint: string) => {

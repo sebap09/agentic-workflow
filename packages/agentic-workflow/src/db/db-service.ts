@@ -1,9 +1,11 @@
-import { insertExtractedComplaintStmt } from "./db.js";
-import type { ExtractedComplaintResponseDto } from "../agents/data-extraction-agent.js";
+import { insertExtractedComplaintStmt, insertSuggestedNextStepsStmt, selectSuggestedNextStepsStmt } from "./db.js";
+import type { AgentExtractedComplaint } from "../agents/data-extraction-agent.js";
+import { type AgentSuggestedNextStepsDto } from "../agents/customer-complaint-assistant.js";
+import type { ExtractedComplaint, SuggestedNextSteps } from "./types.js";
 
-export function saveExtractedComplaint(complaint: ExtractedComplaintResponseDto): number | bigint {
+export function saveExtractedComplaint(complaint: AgentExtractedComplaint): ExtractedComplaint {
   const { title, orderNumber, isUrgent, customerDetails, issueSummary } = complaint;
-  const result = insertExtractedComplaintStmt.run(
+  return insertExtractedComplaintStmt.get(
     title,
     orderNumber,
     isUrgent,
@@ -13,6 +15,22 @@ export function saveExtractedComplaint(complaint: ExtractedComplaintResponseDto)
     customerDetails.prefix,
     customerDetails.phone,
     issueSummary
-  );
-  return result.lastInsertRowid;
+  ) as unknown as ExtractedComplaint;
+}
+
+export function saveSuggestedNextSteps(suggestedNextSteps: AgentSuggestedNextStepsDto, relatedComplaintId: number): SuggestedNextSteps {
+  const { loyaltyLevel, orderTotal, currency, steps } = suggestedNextSteps;
+  return insertSuggestedNextStepsStmt.get(
+    relatedComplaintId,
+    loyaltyLevel,
+    orderTotal,
+    currency,
+    steps.firstStep,
+    steps.secondStep,
+    steps.thirdStep
+  ) as unknown as SuggestedNextSteps;
+}
+
+export function listSuggestedNextSteps(): SuggestedNextSteps[] {
+  return selectSuggestedNextStepsStmt.all() as unknown as SuggestedNextSteps[];
 }

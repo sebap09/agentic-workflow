@@ -64,6 +64,7 @@ export class AnthropicClient implements AgentClient {
     const messages: Anthropic.MessageParam[] = params.messages;
     let numberOfIterations: number = 0;
 
+    //tool loop
     while (true) {
       logger.info(`Params for agent call nr ${++numberOfIterations}`);
       logger.info(params);

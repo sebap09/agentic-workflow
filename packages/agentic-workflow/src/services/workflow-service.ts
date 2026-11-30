@@ -3,12 +3,15 @@ import { logger } from '@agentic-workflow/shared';
 import axios from "axios";
 import { type Readable } from 'node:stream';
 import { DataExtractionAgent } from "../agents/data-extraction-agent.js";
-import { type ExtractedComplaintResponseDto } from '../agents/data-extraction-agent.js';
-import { ExtractedComplaintResponseSchema } from '../agents/data-extraction-agent.js';
+import { type AgentExtractedComplaint } from '../agents/data-extraction-agent.js';
 import { saveExtractedComplaint } from '../db/db-service.js';
 import { CustomerComplaintAssistant } from '../agents/customer-complaint-assistant.js';
-import { type SuggestedNextStepsDto } from '../agents/customer-complaint-assistant.js';
-import { SuggestedNextStepsSchema } from '../agents/customer-complaint-assistant.js';
+import { type AgentSuggestedNextStepsDto } from '../agents/customer-complaint-assistant.js';
+import { AgentSuggestedNextStepsSchema } from '../agents/customer-complaint-assistant.js';
+import { saveSuggestedNextSteps } from '../db/db-service.js';
+import type { ExtractedComplaint } from '../db/types.js';
+import { mapExtractedComplaintDbToDto } from './dto-mapper.js';
+import { type ExtractedComplaintDto } from './dto-mapper.js';
 
 const ComplaintApiResponseSchema = z.object({
     success: z.boolean(),
@@ -34,34 +37,25 @@ export class WorkflowService {
         this.customerComplaintAssistant = new CustomerComplaintAssistant();
     }
 
-    public getExtractedComplaint = async (orderNumber?: number): Promise<ExtractedComplaintResponseDto> => {
+    public getExtractedComplaint = async (orderNumber?: number): Promise<ExtractedComplaintDto> => {
         const complaint: ComplaintResponseApiDto = await this.getComplaint(orderNumber);
-        const title: string = complaint.data.title;
-        const email: string = complaint.data.content;
-
-        const agentRespose = (await this.dataExtractionAgent.extractData(this.concatTitleWithEmail(title, email)));
-        
-        const parsedResponse = ExtractedComplaintResponseSchema.parse(agentRespose);
-        saveExtractedComplaint(parsedResponse);
-
-        return parsedResponse;
+        return this.extractComplaint(complaint);
     }
 
-    public extractComplaint = async (complaint: ComplaintResponseApiDto): Promise<ExtractedComplaintResponseDto> => {
+    public extractComplaint = async (complaint: ComplaintResponseApiDto): Promise<ExtractedComplaintDto> => {
         const title: string = complaint.data.title;
         const email: string = complaint.data.content;
 
-        const agentRespose = (await this.dataExtractionAgent.extractData(this.concatTitleWithEmail(title, email)));
-        
-        const parsedResponse = ExtractedComplaintResponseSchema.parse(agentRespose);
-        saveExtractedComplaint(parsedResponse);
+        const agentExtractedComplaint: AgentExtractedComplaint = await this.dataExtractionAgent.extractData(this.concatTitleWithEmail(title, email));
+        const savedExtractedComplaint: ExtractedComplaint = saveExtractedComplaint(agentExtractedComplaint);
 
-        return parsedResponse;
+        return mapExtractedComplaintDbToDto(savedExtractedComplaint);
     }
 
     public getStreamedComplaint = async (orderNumber?: number): Promise<Readable> => {
+        const params = orderNumber ? `?order=${orderNumber}` : ``;
         const response = await axios.get<Readable>(
-            `${this.complaintApiUrl}/streamed-complaint?order=${orderNumber}`,
+            `${this.complaintApiUrl}/streamed-complaint${params}`,
             { responseType: 'stream' }
         );
         return response.data;
@@ -78,14 +72,15 @@ export class WorkflowService {
         return validationResult.data;
     }
 
-    public getSuggestedNextSteps = async (complaint: ComplaintResponseApiDto): Promise<SuggestedNextStepsDto> => {
+    public getSuggestedNextSteps = async (complaint: ComplaintResponseApiDto, extractedComplaint: ExtractedComplaintDto): Promise<AgentSuggestedNextStepsDto> => {
         const title: string = complaint.data.title;
         const email: string = complaint.data.content;
 
         const agentRespose = (await this.customerComplaintAssistant.suggestNextSteps(this.concatTitleWithEmail(title, email)));
         
-        const parsedResponse = SuggestedNextStepsSchema.parse(agentRespose);
+        const parsedResponse: AgentSuggestedNextStepsDto = AgentSuggestedNextStepsSchema.parse(agentRespose);
 
+        saveSuggestedNextSteps(parsedResponse, extractedComplaint.id);
         return parsedResponse;
     }
 

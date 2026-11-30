@@ -14,7 +14,7 @@ const mockingService = new MockingService();
 app.get('/complaint', async (req: Request, res: Response) => {
   try{
     const orderNumber = Number(req.query.order);
-    if (Number.isNaN(orderNumber)) {
+    if (orderNumber && Number.isNaN(orderNumber)) {
       return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
     }
 
@@ -42,7 +42,7 @@ app.get('/complaint', async (req: Request, res: Response) => {
 app.get('/streamed-complaint', async (req: Request, res: Response) => {
   try{
     const orderNumber = Number(req.query.order);
-    if (Number.isNaN(orderNumber)) {
+    if (orderNumber && Number.isNaN(orderNumber)) {
       return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
     }
 

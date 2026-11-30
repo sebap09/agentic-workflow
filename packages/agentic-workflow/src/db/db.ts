@@ -35,6 +35,45 @@ export const insertExtractedComplaintStmt = db.prepare(`
     customer_first_name, customer_surname, customer_email, customer_prefix, customer_phone,
     issue_summary
   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  RETURNING *
+`);
+
+// Mirrors SuggestedNextStepsSchema (src/agents/customer-complaint-assistant.ts)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS suggested_next_steps (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    related_complaint_id INTEGER NOT NULL REFERENCES extracted_complaints(id),
+    loyalty_level TEXT NOT NULL,
+    order_total REAL NOT NULL,
+    currency TEXT NOT NULL,
+    first_step TEXT NOT NULL,
+    second_step TEXT NOT NULL,
+    third_step TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+`);
+
+export const insertSuggestedNextStepsStmt = db.prepare(`
+  INSERT INTO suggested_next_steps (
+    related_complaint_id, loyalty_level, order_total, currency,
+    first_step, second_step, third_step
+  ) VALUES (?, ?, ?, ?, ?, ?, ?)
+  RETURNING *
+`);
+
+export const selectSuggestedNextStepsStmt = db.prepare(`
+  SELECT
+    id,
+    related_complaint_id AS relatedComplaintId,
+    loyalty_level AS loyaltyLevel,
+    order_total AS orderTotal,
+    currency,
+    first_step AS firstStep,
+    second_step AS secondStep,
+    third_step AS thirdStep,
+    created_at AS createdAt
+  FROM suggested_next_steps
+  ORDER BY created_at DESC, id DESC
 `);
 
 export function closeDb(): void {

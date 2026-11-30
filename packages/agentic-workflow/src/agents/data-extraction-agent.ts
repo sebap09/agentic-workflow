@@ -2,7 +2,7 @@ import { AnthropicClient, loadPromptFromYamlSync, logger, type AgentClient, type
 import { fileURLToPath } from "url";
 import { z } from "zod";
 
-export const ExtractedComplaintResponseSchema = z.object({
+const AgentExtractedComplaintSchema = z.object({
     title: z.string(),
     orderNumber: z.number(),
     isUrgent: z.string(),
@@ -16,7 +16,7 @@ export const ExtractedComplaintResponseSchema = z.object({
     issueSummary: z.string()
 });
 
-export type ExtractedComplaintResponseDto = z.infer<typeof ExtractedComplaintResponseSchema>;
+export type AgentExtractedComplaint = z.infer<typeof AgentExtractedComplaintSchema>;
 
 export class DataExtractionAgent {
     readonly agentClient: AgentClient;
@@ -30,10 +30,10 @@ export class DataExtractionAgent {
         this.systemPrompt = loadPromptFromYamlSync("complaint-data-extraction-agent", { language: "Polish" }, fileURLToPath(new URL("../prompts", import.meta.url)));
     
         this.agentClient = new AnthropicClient();
-        this.outputConfigZodSchema = ExtractedComplaintResponseSchema;
+        this.outputConfigZodSchema = AgentExtractedComplaintSchema;
     }
 
-    public extractData = async (email: string): Promise<ExtractedComplaintResponseDto> => {
+    public extractData = async (email: string): Promise<AgentExtractedComplaint> => {
         const params: AgentParams = {
               systemPrompt: this.systemPrompt,
               maxTokens: this.maxTokens,
@@ -42,12 +42,12 @@ export class DataExtractionAgent {
               outputConfigZodSchema: this.outputConfigZodSchema,
         };
 
-    const result = await this.agentClient.parseMessage(params);
+      const result = await this.agentClient.parseMessage(params);
     
       if (!result || !result.parsed_output) {
         throw new Error("Failed to parse complaint: LLM returned an empty or invalid response.");
       }
 
-      return result.parsed_output;
+      return AgentExtractedComplaintSchema.parse(result.parsed_output);
     }
 }
