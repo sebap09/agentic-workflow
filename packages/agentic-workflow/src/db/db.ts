@@ -76,6 +76,13 @@ export const selectSuggestedNextStepsStmt = db.prepare(`
   ORDER BY created_at DESC, id DESC
 `);
 
+export const selectOrderNumberByComplaintId = db.prepare(`
+  SELECT
+    order_number AS orderNumber
+  FROM extracted_complaints
+  WHERE id = ?
+`);
+
 export function closeDb(): void {
   db.close();
 }

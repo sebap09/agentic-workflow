@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: localhost:3000/callAssistant?order=158915
+  url: localhost:3000/callAssistant?order=159063
   params:
     - name: order
-      value: "158915"
+      value: "159063"
       type: query
   auth: inherit
 
