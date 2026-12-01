@@ -1,6 +1,42 @@
-import type { Complaint } from "@agentic-workflow/shared";
+import type { Complaint, LoyaltyLevel } from "@agentic-workflow/shared";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import "./backoffice-console.css";
+
+const LOYALTY_LABELS: Record<LoyaltyLevel, string> = {
+  bronze: "Bronze",
+  silver: "Silver",
+  gold: "Gold",
+};
+
+const LoyaltyBadge = ({ level }: { level?: LoyaltyLevel }) => {
+  if (!level || !(level in LOYALTY_LABELS)) {
+    return null;
+  }
+  return (
+    <span className={`backoffice-console__badge backoffice-console__badge--${level}`}>
+      {LOYALTY_LABELS[level]} loyalty
+    </span>
+  );
+};
+
+// A step may start with a **title**; the title goes on its own line and the
+// rest of the step is shown below it.
+const renderStep = (text?: string) => {
+  if (!text) {
+    return null;
+  }
+  const match = text.match(/^\*\*(.+?)\*\*\s*([\s\S]*)$/);
+  if (!match) {
+    return text;
+  }
+  return (
+    <>
+      <strong className="backoffice-console__step-title">{match[1]}</strong>
+      {match[2] && <span className="backoffice-console__step-body">{match[2]}</span>}
+    </>
+  );
+};
 
 export const BackofficeConsole = () => {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
@@ -20,51 +56,69 @@ export const BackofficeConsole = () => {
   }, []);
 
  return (
-  <div>
-    <div className="grid grid-cols-3 gap-4 text-center">
-      <div className="bg-blue-100 p-4">Order Details</div>
-      <div className="bg-blue-100 p-4">Customer Details</div>
-      <div className="bg-blue-100 p-4 grid grid-cols-2 gap-4">
-        <div className="bg-blue-100 p-4">Agent Reasoning</div>
-        <div className="bg-blue-100 p-4">Suggested steps</div>
+  <div className="backoffice-console">
+    <div className="backoffice-console__header">
+      <div className="backoffice-console__card">Order Details</div>
+      <div className="backoffice-console__card">Customer Details</div>
+      <div className="backoffice-console__card backoffice-console__subgrid">
+        <div className="backoffice-console__card">Agent Reasoning</div>
+        <div className="backoffice-console__card">Suggested steps</div>
       </div>
     </div>
    {complaints.map(
-    complaint => 
-    <div key={complaint?.id} className="grid grid-cols-3 gap-4 text-center">
-      <div className="bg-blue-100 p-4">
-        <p>{complaint?.orderDetails?.orderNumber}</p>
-        <p>{complaint?.orderDetails?.status}</p>
-        <p>{complaint?.orderDetails?.total}</p>
-        <p>{complaint?.orderDetails?.currency}</p>
-        {complaint?.orderDetails?.items.map(item => 
-        <div key={item.sku + item.quantity}>
-            <p>{item.sku}</p>
-            <p>{item.name}</p>
-            <p>{item.quantity}</p>
-            <p>{item.unitPrice}</p>
+    complaint =>
+    <div key={complaint?.id} className="backoffice-console__row">
+      <div className="backoffice-console__card">
+        <div className="backoffice-console__order-header">
+          <div>
+            <span className="backoffice-console__field-title">Order number</span>
+            <p className="backoffice-console__order-number">{complaint?.orderDetails?.orderNumber}</p>
+          </div>
+          <span className="backoffice-console__status">{complaint?.orderDetails?.status}</span>
+        </div>
+        <span className="backoffice-console__field-title">Created at</span>
+        <p className="backoffice-console__muted">{complaint?.orderDetails?.placedAt}</p>
+        <h2 className="backoffice-console__section-title">Items</h2>
+        {complaint?.orderDetails?.items.map(item =>
+        <div key={item.sku + item.quantity} className="backoffice-console__item">
+            <p className="backoffice-console__item-name">{item.name}</p>
+            <p className="backoffice-console__muted">SKU {item.sku}</p>
+            <p className="backoffice-console__item-meta">
+              {item.quantity} × {item.unitPrice} {complaint?.orderDetails?.currency}
+            </p>
         </div>
         )}
-      </div>
-      <div className="bg-blue-100 p-4">
-        <p>{complaint?.customerDetails?.prefix}</p>
-        <p>{complaint?.customerDetails?.firstName}</p>
-        <p>{complaint?.customerDetails?.surname}</p>
-        <p>{complaint?.customerDetails?.email}</p>
-        <p>{complaint?.customerDetails?.phone}</p>
-        <p>{complaint?.customerDetails?.loyaltyLevel}</p>
-      </div>
-      <div className="bg-blue-100 p-4 grid grid-cols-2 gap-4">
-        <div className="bg-blue-100 p-4">
-          <p>{complaint?.agentOutput?.created}</p>
-          <p>{complaint?.agentOutput?.reasoning?.loyalty}</p>
-          <p>{complaint?.agentOutput?.reasoning?.orderTotal}</p>
-          <p>{complaint?.agentOutput?.reasoning?.currency}</p>
+        <div className="backoffice-console__order-total">
+          <span>Order total</span>
+          <strong>{complaint?.orderDetails?.total} {complaint?.orderDetails?.currency}</strong>
         </div>
-        <div className="bg-blue-100 p-4">
-          <p>{complaint?.agentOutput?.steps?.firstStep}</p>
-          <p>{complaint?.agentOutput?.steps?.secondStep}</p>
-          <p>{complaint?.agentOutput?.steps?.thirdStep}</p>
+      </div>
+      <div className="backoffice-console__card">
+        <p className="backoffice-console__name">
+          {[complaint?.customerDetails?.prefix, complaint?.customerDetails?.firstName, complaint?.customerDetails?.surname]
+            .filter(Boolean)
+            .join(" ")}
+        </p>
+        <div className="backoffice-console__contact">
+          <b className="backoffice-console__label">Contact details</b>
+          <p>{complaint?.customerDetails?.email}</p>
+          <p>{complaint?.customerDetails?.phone}</p>
+        </div>
+        <LoyaltyBadge level={complaint?.customerDetails?.loyaltyLevel} />
+      </div>
+      <div className="backoffice-console__card backoffice-console__subgrid">
+        <div className="backoffice-console__card">
+          <span className="backoffice-console__field-title">Created at</span>
+          <p>{complaint?.agentOutput?.created}</p>
+          <span className="backoffice-console__field-title">Loyalty</span>
+          <LoyaltyBadge level={complaint?.agentOutput?.reasoning?.loyalty} />
+          <span className="backoffice-console__field-title">Order total</span>
+          <p>{complaint?.agentOutput?.reasoning?.orderTotal} {complaint?.agentOutput?.reasoning?.currency}</p>
+        </div>
+        <div className="backoffice-console__card">
+          <p>{renderStep(complaint?.agentOutput?.steps?.firstStep)}</p>
+          <p>{renderStep(complaint?.agentOutput?.steps?.secondStep)}</p>
+          <p>{renderStep(complaint?.agentOutput?.steps?.thirdStep)}</p>
         </div>
       </div>
     </div>

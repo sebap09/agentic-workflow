@@ -1,0 +1,324 @@
+/* Styles for BackofficeConsole (backoffice-console.tsx).
+   Plain CSS only; class names are intended to replace the current Tailwind
+   utility classes in the component once it is wired up. */
+
+.backoffice-console {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+/* Column header row */
+.backoffice-console__header {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1e3a8a;
+}
+
+/* Complaint row (one per complaint) */
+.backoffice-console__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+/* Shared card look for every section */
+.backoffice-console__card {
+  background-color: #dbeafe;
+  border: 1px solid #bfdbfe;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.backoffice-console__card p {
+  margin: 0 0 0.25rem;
+}
+
+.backoffice-console__card p:last-child {
+  margin-bottom: 0;
+}
+
+/* Nested 2-column grid used in the Agent column */
+.backoffice-console__subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* Agent column cards (reasoning details, suggested steps): roomier padding
+   and more space between the detail fields */
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card {
+  padding: 1.25rem 1.5rem;
+}
+
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card > * + * {
+  margin-top: 0.75rem;
+}
+
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card > .backoffice-console__field-title + * {
+  margin-top: 0.25rem;
+}
+
+/* Suggested steps (second card in the Agent column): numbered 1., 2., 3. via CSS counters */
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card:nth-child(2) {
+  counter-reset: suggested-step;
+}
+
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card:nth-child(2) > p {
+  counter-increment: suggested-step;
+  position: relative;
+  padding-left: 1.75rem;
+  margin-top: 0.75rem;
+}
+
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card:nth-child(2) > p:first-child {
+  margin-top: 0;
+}
+
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card:nth-child(2) > p::before {
+  content: counter(suggested-step) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #1e40af;
+}
+
+/* Step title sits on its own line; the rest of the step goes below it */
+.backoffice-console__step-title,
+.backoffice-console__header > .backoffice-console__card:nth-child(-n + 2) {
+  display: block;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+/* Order Details and Customer Details header titles: centered vertically in their cards */
+.backoffice-console__header > .backoffice-console__card:nth-child(-n + 2) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+}
+
+.backoffice-console__step-body {
+  display: block;
+}
+
+/* Order card: header with order number and status */
+.backoffice-console__order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.backoffice-console__order-number {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 !important;
+}
+
+.backoffice-console__status {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background-color: #1e40af;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Small title shown above a field value (e.g. "Order number") */
+.backoffice-console__field-title {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #1e40af;
+}
+
+.backoffice-console__muted {
+  color: #475569;
+  font-size: 0.75rem;
+}
+
+/* Section titles inside cards (e.g. "Items") */
+.backoffice-console__section-title {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #1e40af;
+}
+
+/* Items list inside the order card */
+.backoffice-console__item {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  background-color: rgba(255, 255, 255, 0.6);
+  border: 1px solid #bfdbfe;
+  border-radius: 0.375rem;
+}
+
+.backoffice-console__item-name {
+  font-weight: 600;
+}
+
+.backoffice-console__item-meta {
+  margin-top: 0.25rem !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Order total, pinned at the bottom of the card */
+.backoffice-console__order-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid #93c5fd;
+  font-variant-numeric: tabular-nums;
+}
+
+.backoffice-console__order-total span {
+  font-weight: 600;
+  color: #1e40af;
+}
+
+.backoffice-console__order-total strong {
+  font-size: 1rem;
+}
+
+.backoffice-console__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+/* Customer name: prefix, first name and surname on a single line */
+.backoffice-console__name {
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.5rem !important;
+}
+
+/* Contact details grouped in their own block */
+.backoffice-console__contact {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background-color: rgba(255, 255, 255, 0.6);
+  border: 1px solid #bfdbfe;
+  border-radius: 0.375rem;
+}
+
+.backoffice-console__contact .backoffice-console__label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+/* Loyalty level badge */
+.backoffice-console__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.backoffice-console__badge::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.backoffice-console__badge--bronze {
+  color: #7c2d12;
+  background-color: #ffedd5;
+  border-color: #fb923c;
+}
+
+.backoffice-console__badge--silver {
+  color: #334155;
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.backoffice-console__badge--gold {
+  color: #713f12;
+  background-color: #fef9c3;
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+}
+
+/* Agent Reasoning and Suggested steps: purple fade cards.
+   The wrapper around the two cards goes transparent so only the cards show. */
+.backoffice-console__header > .backoffice-console__subgrid,
+.backoffice-console__row > .backoffice-console__subgrid {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.backoffice-console__header > .backoffice-console__subgrid > .backoffice-console__card,
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card {
+  background-image: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%);
+  border-color: #d8b4fe;
+}
+
+.backoffice-console__header > .backoffice-console__subgrid > .backoffice-console__card {
+  color: #6b21a8;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card .backoffice-console__field-title,
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card .backoffice-console__step-title,
+.backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card:nth-child(2) > p::before {
+  color: #7e22ce;
+}
+
+@media (max-width: 768px) {
+  .backoffice-console__header,
+  .backoffice-console__row {
+    grid-template-columns: 1fr;
+  }
+
+  .backoffice-console__subgrid {
+    grid-template-columns: 1fr;
+  }
+}
