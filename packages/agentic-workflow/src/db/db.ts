@@ -12,7 +12,7 @@ export const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
-// Mirrors ExtractedComplaintResponseSchema (src/agents/data-extraction-agent.ts)
+// extracted_complaints
 db.exec(`
   CREATE TABLE IF NOT EXISTS extracted_complaints (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,9 +55,16 @@ export const insertExtractedComplaintStmt = db.prepare(`
   RETURNING *
 `);
 
-// Mirrors SuggestedNextStepsSchema (src/agents/customer-complaint-assistant.ts)
+export const selectOrderNumberByComplaintId = db.prepare(`
+  SELECT
+    order_number AS orderNumber
+  FROM extracted_complaints
+  WHERE id = ?
+`);
+
+//complaint_assistant_outputs
 db.exec(`
-  CREATE TABLE IF NOT EXISTS suggested_next_steps (
+  CREATE TABLE IF NOT EXISTS complaint_assistant_outputs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     related_complaint_id INTEGER NOT NULL REFERENCES extracted_complaints(id),
     loyalty_level TEXT NOT NULL,
@@ -70,15 +77,15 @@ db.exec(`
   );
 `);
 
-export const insertSuggestedNextStepsStmt = db.prepare(`
-  INSERT INTO suggested_next_steps (
+export const insertComplaintAssistantOutputStmt = db.prepare(`
+  INSERT INTO complaint_assistant_outputs (
     related_complaint_id, loyalty_level, order_total, currency,
     first_step, second_step, third_step
   ) VALUES (?, ?, ?, ?, ?, ?, ?)
   RETURNING *
 `);
 
-export const selectSuggestedNextStepsStmt = db.prepare(`
+export const selectComplaintAssistantOutputStmt = db.prepare(`
   SELECT
     id,
     related_complaint_id AS relatedComplaintId,
@@ -89,11 +96,11 @@ export const selectSuggestedNextStepsStmt = db.prepare(`
     second_step AS secondStep,
     third_step AS thirdStep,
     created_at AS createdAt
-  FROM suggested_next_steps
+  FROM complaint_assistant_outputs
   ORDER BY created_at DESC, id DESC
 `);
 
-export const selectSuggestedNextStepsByComplaintIdStmt = db.prepare(`
+export const selectComplaintAssistantOutputByComplaintIdStmt = db.prepare(`
   SELECT
     id,
     related_complaint_id AS relatedComplaintId,
@@ -104,17 +111,10 @@ export const selectSuggestedNextStepsByComplaintIdStmt = db.prepare(`
     second_step AS secondStep,
     third_step AS thirdStep,
     created_at AS createdAt
-  FROM suggested_next_steps
+  FROM complaint_assistant_outputs
   WHERE related_complaint_id = ?
   ORDER BY created_at DESC, id DESC
   LIMIT 1
-`);
-
-export const selectOrderNumberByComplaintId = db.prepare(`
-  SELECT
-    order_number AS orderNumber
-  FROM extracted_complaints
-  WHERE id = ?
 `);
 
 export function closeDb(): void {

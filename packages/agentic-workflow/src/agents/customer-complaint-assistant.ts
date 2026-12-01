@@ -8,9 +8,11 @@ import { CustomerDetailsInputSchema, getCustomerDetailsByOrderNumber } from "../
 import { fetchCustomerDetailsTool } from "../tools/search-customer-by-order.js";
 
 export const AgentSuggestedNextStepsSchema = z.object({
-    loyaltyLevel: z.string(),
-    orderTotal: z.number(),
-    currency: z.string(),
+    reasoning: z.object({
+        loyaltyLevel: z.string(),
+        orderTotal: z.number(),
+        currency: z.string(),
+    }),
     steps: z.object({
         firstStep: z.string(),
         secondStep: z.string(),

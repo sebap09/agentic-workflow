@@ -8,7 +8,7 @@ export const BackofficeConsole = () => {
   useEffect(() => {
     const fetchComplaints = async () => {
       try {
-        const response = await axios.get<Complaint[]>('http://localhost:3000/backoffice/api/complaints');
+        const response = await axios.get<Complaint[]>('http://localhost:3000/backoffice/api/composed-complaints');
         setComplaints(response.data); // Axios puts the payload in .data
         console.log(response.data)
       } catch (error) {
@@ -56,15 +56,15 @@ export const BackofficeConsole = () => {
       </div>
       <div className="bg-blue-100 p-4 grid grid-cols-2 gap-4">
         <div className="bg-blue-100 p-4">
-          <p>{complaint?.agentProvided?.reasoning?.created}</p>
-          <p>{complaint?.agentProvided?.reasoning?.loyalty}</p>
-          <p>{complaint?.agentProvided?.reasoning?.orderTotal}</p>
-          <p>{complaint?.agentProvided?.reasoning?.currency}</p>
+          <p>{complaint?.agentOutput?.created}</p>
+          <p>{complaint?.agentOutput?.reasoning?.loyalty}</p>
+          <p>{complaint?.agentOutput?.reasoning?.orderTotal}</p>
+          <p>{complaint?.agentOutput?.reasoning?.currency}</p>
         </div>
         <div className="bg-blue-100 p-4">
-          <p>{complaint?.agentProvided?.steps?.firstStep}</p>
-          <p>{complaint?.agentProvided?.steps?.secondStep}</p>
-          <p>{complaint?.agentProvided?.steps?.thirdStep}</p>
+          <p>{complaint?.agentOutput?.steps?.firstStep}</p>
+          <p>{complaint?.agentOutput?.steps?.secondStep}</p>
+          <p>{complaint?.agentOutput?.steps?.thirdStep}</p>
         </div>
       </div>
     </div>

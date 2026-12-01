@@ -45,9 +45,11 @@ content: |
 
     <suggested_next_steps_for_lowest_bound_in_JSON>
       {
-        "loyaltyLevel": "bronze",
-        "orderTotal": 298,
-        "currency": "PLN",
+        "reasoning": {
+          "loyaltyLevel": "bronze",
+          "orderTotal": 298,
+          "currency": "PLN"
+        },
         "steps": {
           "firstStep": "**Queue in standard Tier 1 support (48h SLA):** Send an automated acknowledgment and assign the ticket to a frontline support agent.",
           "secondStep": "**Verify damage and require return:** Review the attached photos/video to count exact broken units, then send a prepaid return label requiring the damaged items (`XM-BAUBLE-6` and `WD-REINDEER-L`) to be dropped at a parcel locker before releasing a partial refund or replacement.",
@@ -58,9 +60,11 @@ content: |
 
     <suggested_next_steps_for_middle_bound_in_JSON>
       {
-        "loyaltyLevel": "silver",
-        "orderTotal": 298,
-        "currency": "PLN",
+        "reasoning": {
+          "loyaltyLevel": "silver",
+          "orderTotal": 298,
+          "currency": "PLN"
+        },
         "steps": {
           "firstStep": "**Route to Tier 2 Specialist (12h SLA):** Fast-track the ticket ahead of the standard queue and confirm receipt well before her 3-business-day deadline.",
           "secondStep": "**Waive physical return & fulfill choice:** Accept her unboxing video as sufficient proof, let her dispose of the broken glass safely, and immediately issue either the full 298 PLN refund or expedited replacements alongside a 15% apology voucher.",
@@ -71,9 +75,11 @@ content: |
 
     <suggested_next_steps_for_highest_bound_in_JSON>
       {
-        "loyaltyLevel": "gold",
-        "orderTotal": 298,
-        "currency": "PLN",
+        "reasoning": {
+          "loyaltyLevel": "gold",
+          "orderTotal": 298,
+          "currency": "PLN"
+        },
         "steps": {
           "firstStep": "**Assign to Dedicated VIP Concierge (2h SLA + Outbound Call):** Have a senior specialist call Magdalena directly at `502 987 654` within 2 hours to apologize personally and confirm her preferred resolution.",
           "secondStep": "**Execute 'Refund + Replace' + VIP Credit:** Issue an instant 298 PLN refund **and** dispatch a free, double-padded replacement set via express courier—requiring no return—plus add a 50 PLN gift credit to her loyalty account.",

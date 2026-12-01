@@ -54,7 +54,6 @@ export interface Order {
 }
 
 interface Reasoning {
-  created: string;
   loyalty: LoyaltyLevel;
   orderTotal: number;
   currency: string;
@@ -66,14 +65,15 @@ interface Steps {
   thirdStep: string;
 }
 
-interface AgentProvided {
+interface AgentOutput {
+  created: string;
   reasoning: Reasoning;
   steps: Steps;
 }
 
 export interface Complaint {
   id: number;
-  orderDetails: Order;
-  customerDetails: Customer;
-  agentProvided: AgentProvided;
+  orderDetails: Order | undefined;
+  customerDetails: Customer | undefined;
+  agentOutput: AgentOutput | undefined;
 };

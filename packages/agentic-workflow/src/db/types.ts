@@ -15,8 +15,8 @@ export interface ExtractedComplaint {
   created_at: string;
 }
 
-/** Row in `suggested_next_steps`, as stored. `related_complaint_id` references `extracted_complaints.id`. */
-export interface SuggestedNextSteps {
+/** Row in `complaint_assistant_outputs`, as stored. `related_complaint_id` references `extracted_complaints.id`. */
+export interface ComplaintAssistantOutput {
   id: number;
   related_complaint_id: number;
   loyalty_level: string;
