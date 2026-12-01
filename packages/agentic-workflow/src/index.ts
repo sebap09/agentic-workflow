@@ -86,7 +86,7 @@ workflowApp.get('/callAssistant', async (req: Request, res: Response) => {
   }
 });
 
-// used by the backoffice page (src/public/backoffice.html)
+// used by the frontend package
 workflowApp.get('/backoffice/api/composed-complaints', async (req: Request, res: Response) => {
   try {
     const complaints: Complaint[] = await workflowService.getComposedComplaints();
