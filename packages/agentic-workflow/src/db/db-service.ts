@@ -1,4 +1,4 @@
-import { insertExtractedComplaintStmt,selectExtractedComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt } from "./db.js";
+import { insertExtractedComplaintStmt,selectExtractedComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt } from "./db.js";
 import type { AgentExtractedComplaint } from "../agents/data-extraction-agent.js";
 import { type AgentSuggestedNextStepsDto } from "../agents/customer-complaint-assistant.js";
 import type { ExtractedComplaint, ComplaintAssistantOutput } from "./types.js";
@@ -26,8 +26,8 @@ export function listExtractedComplaints(): ExtractedComplaint[] {
 export function getOrderNumberByComplaintId(
   complaintId: number
 ): string {
-  const row = selectOrderNumberByComplaintId.get(complaintId) as { orderNumber: string };
-  return row.orderNumber;
+  const row = selectOrderNumberByComplaintId.get(complaintId) as { order_number: string };
+  return row.order_number;
 }
 
 //complaint_assistant_outputs
@@ -42,10 +42,6 @@ export function saveComplaintAssistantOutput(suggestedNextSteps: AgentSuggestedN
     steps.secondStep,
     steps.thirdStep
   ) as unknown as ComplaintAssistantOutput;
-}
-
-export function listComplaintAssistantOutputs(): ComplaintAssistantOutput[] {
-  return selectComplaintAssistantOutputStmt.all() as unknown as ComplaintAssistantOutput[];
 }
 
 export function getComplaintAssistantOutputByComplaintId(relatedComplaintId: number): ComplaintAssistantOutput | undefined {

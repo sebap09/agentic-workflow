@@ -9,8 +9,8 @@ export const BackofficeConsole = () => {
     const fetchComplaints = async () => {
       try {
         const response = await axios.get<Complaint[]>('http://localhost:3000/backoffice/api/composed-complaints');
-        setComplaints(response.data); // Axios puts the payload in .data
-        console.log(response.data)
+        setComplaints(response.data);
+        console.log(response.data);
       } catch (error) {
         console.error('Error fetching complaints:', error);
       }
@@ -26,7 +26,7 @@ export const BackofficeConsole = () => {
       <div className="bg-blue-100 p-4">Customer Details</div>
       <div className="bg-blue-100 p-4 grid grid-cols-2 gap-4">
         <div className="bg-blue-100 p-4">Agent Reasoning</div>
-        <div className="bg-blue-100 p-4">Suggested actions</div>
+        <div className="bg-blue-100 p-4">Suggested steps</div>
       </div>
     </div>
    {complaints.map(
@@ -38,7 +38,7 @@ export const BackofficeConsole = () => {
         <p>{complaint?.orderDetails?.total}</p>
         <p>{complaint?.orderDetails?.currency}</p>
         {complaint?.orderDetails?.items.map(item => 
-        <div>
+        <div key={item.sku + item.quantity}>
             <p>{item.sku}</p>
             <p>{item.name}</p>
             <p>{item.quantity}</p>

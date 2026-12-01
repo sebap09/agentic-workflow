@@ -57,7 +57,7 @@ export const insertExtractedComplaintStmt = db.prepare(`
 
 export const selectOrderNumberByComplaintId = db.prepare(`
   SELECT
-    order_number AS orderNumber
+    order_number
   FROM extracted_complaints
   WHERE id = ?
 `);
@@ -85,32 +85,17 @@ export const insertComplaintAssistantOutputStmt = db.prepare(`
   RETURNING *
 `);
 
-export const selectComplaintAssistantOutputStmt = db.prepare(`
-  SELECT
-    id,
-    related_complaint_id AS relatedComplaintId,
-    loyalty_level AS loyaltyLevel,
-    order_total AS orderTotal,
-    currency,
-    first_step AS firstStep,
-    second_step AS secondStep,
-    third_step AS thirdStep,
-    created_at AS createdAt
-  FROM complaint_assistant_outputs
-  ORDER BY created_at DESC, id DESC
-`);
-
 export const selectComplaintAssistantOutputByComplaintIdStmt = db.prepare(`
   SELECT
     id,
-    related_complaint_id AS relatedComplaintId,
-    loyalty_level AS loyaltyLevel,
-    order_total AS orderTotal,
+    related_complaint_id,
+    loyalty_level,
+    order_total,
     currency,
-    first_step AS firstStep,
-    second_step AS secondStep,
-    third_step AS thirdStep,
-    created_at AS createdAt
+    first_step,
+    second_step,
+    third_step,
+    created_at
   FROM complaint_assistant_outputs
   WHERE related_complaint_id = ?
   ORDER BY created_at DESC, id DESC
