@@ -1,4 +1,4 @@
-import type { Order } from './types.js';
+import { type Order } from "@agentic-workflow/shared";
 
 export const orders: Order[] = [
   {

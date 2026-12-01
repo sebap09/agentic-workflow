@@ -1,6 +1,6 @@
 import { customers } from './data/customers.js';
 import { orders } from './data/orders.js';
-import type { Customer, Order } from './data/types.js';
+import type { Customer, Order } from '@agentic-workflow/shared';
 
 export class MockingService {
   findAllCustomers(): Customer[] {

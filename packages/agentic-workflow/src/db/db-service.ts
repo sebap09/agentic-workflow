@@ -1,4 +1,4 @@
-import { insertExtractedComplaintStmt, insertSuggestedNextStepsStmt, selectSuggestedNextStepsStmt, selectOrderNumberByComplaintId } from "./db.js";
+import { insertExtractedComplaintStmt, insertSuggestedNextStepsStmt, selectExtractedComplaintsStmt, selectSuggestedNextStepsStmt, selectSuggestedNextStepsByComplaintIdStmt, selectOrderNumberByComplaintId } from "./db.js";
 import type { AgentExtractedComplaint } from "../agents/data-extraction-agent.js";
 import { type AgentSuggestedNextStepsDto } from "../agents/customer-complaint-assistant.js";
 import type { ExtractedComplaint, SuggestedNextSteps } from "./types.js";
@@ -31,16 +31,21 @@ export function saveSuggestedNextSteps(suggestedNextSteps: AgentSuggestedNextSte
   ) as unknown as SuggestedNextSteps;
 }
 
+export function listComplaints(): ExtractedComplaint[] {
+  return selectExtractedComplaintsStmt.all() as unknown as ExtractedComplaint[];
+}
+
 export function listSuggestedNextSteps(): SuggestedNextSteps[] {
   return selectSuggestedNextStepsStmt.all() as unknown as SuggestedNextSteps[];
 }
 
+export function getSuggestedNextSteps(relatedComplaintId: number): SuggestedNextSteps {
+  return selectSuggestedNextStepsByComplaintIdStmt.get(relatedComplaintId) as unknown as SuggestedNextSteps;
+}
+
 export function getOrderNumberByComplaintId(
   complaintId: number
-): number | null {
-  const row = selectOrderNumberByComplaintId.get(complaintId) as
-    | { orderNumber: number | null }
-    | undefined;
-
-  return row?.orderNumber ?? null;
+): string {
+  const row = selectOrderNumberByComplaintId.get(complaintId) as { orderNumber: string };
+  return row.orderNumber;
 }

@@ -1,0 +1,16 @@
+info:
+  name: Get Workflow Streamed Complaint
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: localhost:3000/workflow-streamed-complaint
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

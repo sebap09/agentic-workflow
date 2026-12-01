@@ -21,3 +21,59 @@ export interface AgentParams {
 export type ToolHandler = (input: unknown) => Promise<unknown> | unknown;
 
 export type ToolHandlers = Record<string, ToolHandler>;
+
+export type LoyaltyLevel = 'bronze' | 'silver' | 'gold';
+
+export interface Customer {
+  id: number;
+  prefix: string;
+  firstName: string;
+  surname: string;
+  email: string;
+  phone: string;
+  loyaltyLevel: LoyaltyLevel;
+}
+
+export interface OrderItem {
+  sku: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export type OrderStatus = 'pending' | 'shipped' | 'delivered' | 'cancelled';
+
+export interface Order {
+  orderNumber: number;
+  customerId: number;
+  status: OrderStatus;
+  placedAt: string;
+  items: OrderItem[];
+  total: number;
+  currency: 'PLN';
+}
+
+interface Reasoning {
+  created: string;
+  loyalty: LoyaltyLevel;
+  orderTotal: number;
+  currency: string;
+}
+
+interface Steps {
+  firstStep: string;
+  secondStep: string;
+  thirdStep: string;
+}
+
+interface AgentProvided {
+  reasoning: Reasoning;
+  steps: Steps;
+}
+
+export interface Complaint {
+  id: number;
+  orderDetails: Order;
+  customerDetails: Customer;
+  agentProvided: AgentProvided;
+};

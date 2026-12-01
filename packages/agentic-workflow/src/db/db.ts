@@ -29,6 +29,23 @@ db.exec(`
   );
 `);
 
+export const selectExtractedComplaintsStmt = db.prepare(`
+  SELECT
+    id,
+    title,
+    order_number,
+    is_urgent,
+    customer_first_name,
+    customer_surname,
+    customer_email,
+    customer_prefix,
+    customer_phone,
+    issue_summary,
+    created_at
+  FROM extracted_complaints
+  ORDER BY created_at DESC, id DESC
+`);
+
 export const insertExtractedComplaintStmt = db.prepare(`
   INSERT INTO extracted_complaints (
     title, order_number, is_urgent,
@@ -74,6 +91,23 @@ export const selectSuggestedNextStepsStmt = db.prepare(`
     created_at AS createdAt
   FROM suggested_next_steps
   ORDER BY created_at DESC, id DESC
+`);
+
+export const selectSuggestedNextStepsByComplaintIdStmt = db.prepare(`
+  SELECT
+    id,
+    related_complaint_id AS relatedComplaintId,
+    loyalty_level AS loyaltyLevel,
+    order_total AS orderTotal,
+    currency,
+    first_step AS firstStep,
+    second_step AS secondStep,
+    third_step AS thirdStep,
+    created_at AS createdAt
+  FROM suggested_next_steps
+  WHERE related_complaint_id = ?
+  ORDER BY created_at DESC, id DESC
+  LIMIT 1
 `);
 
 export const selectOrderNumberByComplaintId = db.prepare(`

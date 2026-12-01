@@ -1,4 +1,4 @@
-import type { Customer } from './types.js';
+import { type Customer } from "@agentic-workflow/shared";
 
 export const customers: Customer[] = [
   { id: 1, prefix: 'Pani', firstName: 'Anna', surname: 'Kowalska', email: 'anna.kowalska@example.com', phone: '500 123 456', loyaltyLevel: 'gold' },

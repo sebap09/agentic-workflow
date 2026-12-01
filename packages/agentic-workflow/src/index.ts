@@ -1,17 +1,18 @@
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import { type AgentExtractedComplaint } from './agents/data-extraction-agent.js';
-import { logger } from '@agentic-workflow/shared';
+import { logger, type Complaint } from '@agentic-workflow/shared';
 import { WorkflowService } from './services/workflow-service.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type Readable } from 'node:stream';
 import { type ComplaintResponseApiDto } from './services/workflow-service.js';
-import { getOrderNumberByComplaintId, listSuggestedNextSteps } from './db/db-service.js';
+import { getOrderNumberByComplaintId, listSuggestedNextSteps, listComplaints } from './db/db-service.js';
 import { getOrderDetailsByOrderNumber } from './tools/search-order.js';
 import { getCustomerDetailsByOrderNumber } from './tools/search-customer-by-order.js';
 import type { ExtractedComplaintDto } from './services/dto-mapper.js';
 import { type AgentSuggestedNextStepsDto } from './agents/customer-complaint-assistant.js';
+import cors from 'cors';
 
 const workflowApp = express();
 const WORKFLOW_APP_PORT = 3000;
@@ -19,6 +20,10 @@ const WORKFLOW_APP_PORT = 3000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 workflowApp.use(express.static(path.join(__dirname, 'public')));
+
+workflowApp.use(cors({
+  origin: 'http://localhost:5000', // Allow your frontend origin
+}));
 
 const workflowService = new WorkflowService();
 
@@ -83,6 +88,33 @@ workflowApp.get('/callAssistant', async (req: Request, res: Response) => {
     });
   }
 });
+
+// used by the backoffice page (src/public/backoffice.html)
+workflowApp.get('/backoffice/api/complaints', async (req: Request, res: Response) => {
+  try {
+    const complaints: Complaint[] = await workflowService.getComplaints();
+    return res.status(200).json(complaints);
+  } catch (error) {
+    logger.error(error);
+    res.status(500).json({
+      success: false,
+      message: 'Something went wrong'
+    });
+  }
+});
+
+// // used by the backoffice page (src/public/backoffice.html)
+// workflowApp.get('/backoffice/api/complaints', (req: Request, res: Response) => {
+//   try {
+//     return res.status(200).json(listComplaints());
+//   } catch (error) {
+//     logger.error(error);
+//     res.status(500).json({
+//       success: false,
+//       message: 'Something went wrong'
+//     });
+//   }
+// });
 
 // used by the backoffice page (src/public/backoffice.html)
 workflowApp.get('/backoffice/api/suggested-next-steps', (req: Request, res: Response) => {
