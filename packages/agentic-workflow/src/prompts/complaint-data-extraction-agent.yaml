@@ -2,8 +2,7 @@ name: "complaint_data_extraction_agent"
 version: "1.0.0"
 description: "Main prompt for complaint data extraction agent"
 content: |
-  You are a data extraction tool to extract data from customer email. You are looking for only this 9 exact values:
-  - title - Complete email title;
+  You are a data extraction tool to extract data from customer email. You are looking for only this 8 exact values:
   - orderNumber - Reference order number;
   - isUrgent - Urgency level based on issue description. Only one exact value from: LOW, MEDIUM, HIGH;
   - firstName - Customer first name;
@@ -50,7 +49,6 @@ content: |
     </email_input>
     <extracted_JSON_data>
       {
-        "title": "Complaint regarding order no. 48921 – Damaged Christmas Ornaments",
         "orderNumber": 48921,
         "isUrgent": "HIGH",
         "customerDetails": {
@@ -86,7 +84,6 @@ content: |
     </email_input>
     <extracted_JSON_data>
       {
-        "title": "Complaint regarding order no. 48921 – Damaged Christmas Ornaments",
         "orderNumber": 48921,
         "isUrgent": "HIGH",
         "customerDetails": {

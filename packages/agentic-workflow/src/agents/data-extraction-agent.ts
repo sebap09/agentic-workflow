@@ -3,7 +3,6 @@ import { fileURLToPath } from "url";
 import { z } from "zod";
 
 const AgentExtractedComplaintSchema = z.object({
-    title: z.string(),
     orderNumber: z.number(),
     isUrgent: z.string(),
     customerDetails: z.object({

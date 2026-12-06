@@ -12,11 +12,27 @@ export const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
+// email_complaints
+db.exec(`
+  CREATE TABLE IF NOT EXISTS email_complaints (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL
+  );
+`);
+
+export const insertEmailComplaintStmt = db.prepare(`
+  INSERT INTO email_complaints (
+    title, body
+  ) VALUES (?, ?)
+  RETURNING *
+`);
+
 // extracted_complaints
 db.exec(`
   CREATE TABLE IF NOT EXISTS extracted_complaints (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
+    email_complaint_id INTEGER NOT NULL REFERENCES email_complaints(id),
     order_number INTEGER NOT NULL,
     is_urgent TEXT NOT NULL,
     customer_first_name TEXT NOT NULL,
@@ -32,7 +48,7 @@ db.exec(`
 export const selectExtractedComplaintsStmt = db.prepare(`
   SELECT
     id,
-    title,
+    email_complaint_id,
     order_number,
     is_urgent,
     customer_first_name,
@@ -48,7 +64,7 @@ export const selectExtractedComplaintsStmt = db.prepare(`
 
 export const insertExtractedComplaintStmt = db.prepare(`
   INSERT INTO extracted_complaints (
-    title, order_number, is_urgent,
+    email_complaint_id, order_number, is_urgent,
     customer_first_name, customer_surname, customer_email, customer_prefix, customer_phone,
     issue_summary
   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)

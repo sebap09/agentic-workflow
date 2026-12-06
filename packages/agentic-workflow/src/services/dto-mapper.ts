@@ -3,7 +3,7 @@ import type { ExtractedComplaint } from "../db/types.js";
 
 export interface ExtractedComplaintDto {
   id: number;
-  title: string;
+  emailComplaintId: number;
   orderNumber: number;
   isUrgent: string;
   customerDetails: {
@@ -19,7 +19,7 @@ export interface ExtractedComplaintDto {
 const ExtractedComplaintDbToDtoSchema = z
   .object({
     id: z.number(),
-    title: z.string(),
+    email_complaint_id: z.number(),
     order_number: z.number(),
     is_urgent: z.string(),
     customer_first_name: z.string(),
@@ -31,7 +31,7 @@ const ExtractedComplaintDbToDtoSchema = z
   })
   .transform((row): ExtractedComplaintDto => ({
     id: row.id,
-    title: row.title,
+    emailComplaintId: row.email_complaint_id,
     orderNumber: row.order_number,
     isUrgent: row.is_urgent,
     customerDetails: {

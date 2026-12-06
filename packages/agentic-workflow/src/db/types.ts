@@ -1,9 +1,16 @@
 // Types for the SQLite tables created in db.ts.
 
+/** Row in `email_complaints`, as stored. */
+export interface EmailComplaint {
+  id: number;
+  title: string;
+  body: string;
+}
+
 /** Row in `extracted_complaints`, as stored. */
 export interface ExtractedComplaint {
   id: number;
-  title: string;
+  email_complaint_id: number;
   order_number: number;
   is_urgent: string;
   customer_first_name: string;

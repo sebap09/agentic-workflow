@@ -4,12 +4,12 @@ import axios from "axios";
 import { type Readable } from 'node:stream';
 import { DataExtractionAgent } from "../agents/data-extraction-agent.js";
 import { type AgentExtractedComplaint } from '../agents/data-extraction-agent.js';
-import { saveExtractedComplaint, listExtractedComplaints, getOrderNumberByComplaintId, getComplaintAssistantOutputByComplaintId } from '../db/db-service.js';
+import { saveIncomingEmailComplaint, saveExtractedComplaint, listExtractedComplaints, getOrderNumberByComplaintId, getComplaintAssistantOutputByComplaintId } from '../db/db-service.js';
 import { CustomerComplaintAssistant } from '../agents/customer-complaint-assistant.js';
 import { type AgentSuggestedNextStepsDto } from '../agents/customer-complaint-assistant.js';
 import { AgentSuggestedNextStepsSchema } from '../agents/customer-complaint-assistant.js';
 import { saveComplaintAssistantOutput } from '../db/db-service.js';
-import type { ExtractedComplaint, ComplaintAssistantOutput } from '../db/types.js';
+import type { ExtractedComplaint, ComplaintAssistantOutput, EmailComplaint } from '../db/types.js';
 import { mapExtractedComplaintDbToDto } from './dto-mapper.js';
 import { type ExtractedComplaintDto } from './dto-mapper.js';
 import { getOrderDetailsByOrderNumber } from '../tools/search-order.js';
@@ -48,8 +48,12 @@ export class WorkflowService {
         const title: string = complaint.data.title;
         const email: string = complaint.data.content;
 
+        const savedEmailComplaint: EmailComplaint = saveIncomingEmailComplaint(title, email);
+
         const agentExtractedComplaint: AgentExtractedComplaint = await this.dataExtractionAgent.extractData(this.concatTitleWithEmail(title, email));
-        const savedExtractedComplaint: ExtractedComplaint = saveExtractedComplaint(agentExtractedComplaint);
+
+
+        const savedExtractedComplaint: ExtractedComplaint = saveExtractedComplaint(savedEmailComplaint.id, agentExtractedComplaint);
 
         return mapExtractedComplaintDbToDto(savedExtractedComplaint);
     }

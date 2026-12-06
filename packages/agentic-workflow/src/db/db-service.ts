@@ -1,13 +1,21 @@
-import { insertExtractedComplaintStmt,selectExtractedComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt } from "./db.js";
+import { insertExtractedComplaintStmt,selectExtractedComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt, insertEmailComplaintStmt } from "./db.js";
 import type { AgentExtractedComplaint } from "../agents/data-extraction-agent.js";
 import { type AgentSuggestedNextStepsDto } from "../agents/customer-complaint-assistant.js";
-import type { ExtractedComplaint, ComplaintAssistantOutput } from "./types.js";
+import type { ExtractedComplaint, ComplaintAssistantOutput, EmailComplaint } from "./types.js";
+
+// email_complaints
+export function saveIncomingEmailComplaint(title: string, body: string): EmailComplaint {
+  return insertEmailComplaintStmt.get(
+    title,
+    body
+  ) as unknown as EmailComplaint;
+}
 
 // extracted_complaints
-export function saveExtractedComplaint(complaint: AgentExtractedComplaint): ExtractedComplaint {
-  const { title, orderNumber, isUrgent, customerDetails, issueSummary } = complaint;
+export function saveExtractedComplaint(emailComplaintId: number, complaint: AgentExtractedComplaint): ExtractedComplaint {
+  const { orderNumber, isUrgent, customerDetails, issueSummary } = complaint;
   return insertExtractedComplaintStmt.get(
-    title,
+    emailComplaintId,
     orderNumber,
     isUrgent,
     customerDetails.firstName,
