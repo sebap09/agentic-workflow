@@ -43,7 +43,7 @@ export class WorkflowService {
     public enqueueComplaint = async (complaint: string) => {
         const { title, body } = extractTitleAndBody(complaint);
         const savedEmailComplaint: Email = saveEmail(title, body);
-
+        logger.info(savedEmailComplaint);
         const agentExtractedComplaint: AgentExtractedComplaint = await this.dataExtractionAgent.extractData(this.concatTitleWithBody(title, body));
 
         const savedComplaint: Complaint = saveComplaint(savedEmailComplaint.id, agentExtractedComplaint);

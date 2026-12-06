@@ -93,7 +93,11 @@ workflowApp.get('/backoffice/api/composed-complaints', async (req: Request, res:
 
 workflowApp.get('/workflow-streamed-complaint', async (req: Request, res: Response) => {
   try{
-    const upstream: Readable = await workflowService.getStreamedComplaint();
+    const orderNumber = Number(req.query.order);
+    if (Number.isNaN(orderNumber)) {
+      return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
+    }
+    const upstream: Readable = await workflowService.getStreamedComplaint(orderNumber);
 
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache');

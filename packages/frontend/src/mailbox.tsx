@@ -7,10 +7,10 @@ const callWebhook = async (complaint: string) => {
         const payload = {
             "event": "complaint.created",
             "data": {
-                "complaint": {complaint}
+                "complaint": complaint
             }
         }
-
+        console.log(payload);
         const response = await axios.post('http://localhost:3000/webhooks/v1/complaint', payload);
     } catch (error) {
         console.error('Error calling webhook:', error);
