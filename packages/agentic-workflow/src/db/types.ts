@@ -22,6 +22,12 @@ export interface Complaint {
   created_at: string;
 }
 
+/** Row in `complaint_queue`, as stored. */
+export interface QueueItem {
+  complaint_id: number;
+  status: string;
+}
+
 /** Row in `complaint_assistant_outputs`, as stored. `related_complaint_id` references `extracted_complaints.id`. */
 export interface ComplaintAssistantOutput {
   id: number;
@@ -33,4 +39,9 @@ export interface ComplaintAssistantOutput {
   second_step: string;
   third_step: string;
   created_at: string;
+}
+
+export enum ComplaintStatus {
+  CREATED = 'CREATED',
+  AWAITING_HUMAN_INPUT = 'AWAITING_HUMAN_INPUT'
 }

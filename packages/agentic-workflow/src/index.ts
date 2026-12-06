@@ -18,6 +18,7 @@ workflowApp.use(cors({
 workflowApp.use(express.json());
 
 const workflowService = new WorkflowService();
+workflowService.startComplaintListeningLoop(10);
 
 workflowApp.post('/webhooks/v1/complaint', async (req: Request, res: Response) => {
   try{
@@ -91,31 +92,31 @@ workflowApp.get('/backoffice/api/composed-complaints', async (req: Request, res:
   }
 });
 
-workflowApp.get('/workflow-streamed-complaint', async (req: Request, res: Response) => {
-  try{
-    const orderNumber = Number(req.query.order);
-    if (Number.isNaN(orderNumber)) {
-      return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
-    }
-    const upstream: Readable = await workflowService.getStreamedComplaint(orderNumber);
+// workflowApp.get('/workflow-streamed-complaint', async (req: Request, res: Response) => {
+//   try{
+//     const orderNumber = Number(req.query.order);
+//     if (Number.isNaN(orderNumber)) {
+//       return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
+//     }
+//     const upstream: Readable = await workflowService.getStreamedComplaint(orderNumber);
 
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache');
+//     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+//     res.setHeader('Cache-Control', 'no-cache');
 
-    upstream.on('error', (err) => {
-      logger.error(err);
-      res.destroy(err);
-    });
+//     upstream.on('error', (err) => {
+//       logger.error(err);
+//       res.destroy(err);
+//     });
 
-    upstream.pipe(res);
-  } catch (error) {
-    logger.error(error);
-    res.status(500).json({
-      success: false,
-      message: 'Something went wrong'
-    });
-  }
-});
+//     upstream.pipe(res);
+//   } catch (error) {
+//     logger.error(error);
+//     res.status(500).json({
+//       success: false,
+//       message: 'Something went wrong'
+//     });
+//   }
+// });
 
 //request trwa obecnie z 11s
 workflowApp.listen(WORKFLOW_APP_PORT, () => {

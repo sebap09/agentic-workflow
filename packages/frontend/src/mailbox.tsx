@@ -24,7 +24,7 @@ export const Mailbox = () => {
     const handleOnClick = async () => {
         try {
             setMail('');
-            const response = await fetch(`http://localhost:3000/workflow-streamed-complaint?order=${orderNumber}`);
+            const response = await fetch(`http://localhost:4000/streamed-complaint?order=${orderNumber}`);
 
             if (!response.ok || !response.body) {
                 throw new Error(`Błąd HTTP: ${response.status}`);

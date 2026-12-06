@@ -28,6 +28,14 @@ export const insertEmailStmt = db.prepare(`
   RETURNING *
 `);
 
+export const selectEmailByIdStmt = db.prepare(`
+  SELECT
+    title,
+    body
+  FROM emails
+  WHERE id = ?
+`);
+
 // complaints
 db.exec(`
   CREATE TABLE IF NOT EXISTS complaints (
@@ -81,7 +89,7 @@ export const selectOrderNumberByComplaintId = db.prepare(`
 //complaint_queue
 db.exec(`
   CREATE TABLE IF NOT EXISTS complaint_queue (
-    complaint_id INTEGER PRMIARY KEY REFERENCES complaints(id),
+    complaint_id INTEGER PRIMARY KEY REFERENCES complaints(id),
     status TEXT NOT NULL
   );
 `);
@@ -90,6 +98,26 @@ export const insertComplaintToQueueStmt = db.prepare(`
   INSERT INTO complaint_queue (
     complaint_id, status
   ) VALUES (?, ?)
+  RETURNING *
+`);
+
+export const selectFirstFromQueueStmt = db.prepare(`
+  SELECT
+    complaint_id,
+    status,
+    complaints.created_at
+  FROM complaint_queue
+  LEFT JOIN complaints
+  ON complaint_queue.complaint_id = complaints.id
+  WHERE status = 'CREATED'
+  ORDER BY complaints.created_at ASC
+  LIMIT 1
+`);
+
+export const updateItemStatusByComplaintIdStmt = db.prepare(`
+  UPDATE complaint_queue
+  SET status = ?
+  WHERE complaint_id = ?
   RETURNING *
 `);
 
@@ -110,7 +138,7 @@ db.exec(`
 
 export const insertComplaintAssistantOutputStmt = db.prepare(`
   INSERT INTO complaint_assistant_outputs (
-    related_complaint_id, loyalty_level, order_total, currency,
+    complaint_id, loyalty_level, order_total, currency,
     first_step, second_step, third_step
   ) VALUES (?, ?, ?, ?, ?, ?, ?)
   RETURNING *
@@ -119,7 +147,7 @@ export const insertComplaintAssistantOutputStmt = db.prepare(`
 export const selectComplaintAssistantOutputByComplaintIdStmt = db.prepare(`
   SELECT
     id,
-    related_complaint_id,
+    complaint_id,
     loyalty_level,
     order_total,
     currency,
@@ -128,7 +156,7 @@ export const selectComplaintAssistantOutputByComplaintIdStmt = db.prepare(`
     third_step,
     created_at
   FROM complaint_assistant_outputs
-  WHERE related_complaint_id = ?
+  WHERE complaint_id = ?
   ORDER BY created_at DESC, id DESC
   LIMIT 1
 `);

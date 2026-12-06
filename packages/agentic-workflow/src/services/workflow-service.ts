@@ -4,12 +4,13 @@ import axios from "axios";
 import { type Readable } from 'node:stream';
 import { DataExtractionAgent } from "../agents/data-extraction-agent.js";
 import { type AgentExtractedComplaint } from '../agents/data-extraction-agent.js';
-import { saveEmail, saveComplaint, listComplaints, getOrderNumberByComplaintId, getComplaintAssistantOutputByComplaintId, addComplaintToQueue } from '../db/db-service.js';
+import { saveEmail, saveComplaint, listComplaints, getOrderNumberByComplaintId, getComplaintAssistantOutputByComplaintId, addComplaintToQueue, selectFirstItemFromQueue, updateItemStatus, getComplaintDetails } from '../db/db-service.js';
 import { CustomerComplaintAssistant } from '../agents/customer-complaint-assistant.js';
 import { type AgentSuggestedNextStepsDto } from '../agents/customer-complaint-assistant.js';
 import { AgentSuggestedNextStepsSchema } from '../agents/customer-complaint-assistant.js';
 import { saveComplaintAssistantOutput } from '../db/db-service.js';
-import type { Complaint, ComplaintAssistantOutput, Email } from '../db/types.js';
+import type { Complaint, ComplaintAssistantOutput, Email, QueueItem } from '../db/types.js';
+import { ComplaintStatus } from '../db/types.js';
 import { mapExtractedComplaintDbToDto } from './dto-mapper.js';
 import { type ExtractedComplaintDto } from './dto-mapper.js';
 import { getOrderDetailsByOrderNumber } from '../tools/search-order.js';
@@ -40,6 +41,29 @@ export class WorkflowService {
         this.customerComplaintAssistant = new CustomerComplaintAssistant();
     }
 
+    public startComplaintListeningLoop = async (timeout: number) => {
+        while (true) {
+            const item: QueueItem = selectFirstItemFromQueue();
+            logger.info(item);
+
+            if (!item){
+                //should restart the loop after timeout
+                return;
+            }
+
+            const complaint: Email = getComplaintDetails(item.complaint_id);
+            //call customer complaint assistant
+            //save steps
+            const agentOutput: AgentSuggestedNextStepsDto = await this.getComplaintAssistantOutput(complaint, item.complaint_id);
+
+            if (agentOutput){
+                //update status to AWAITING_HUMAN_INPUT
+                const updatedItem = updateItemStatus(item.complaint_id, ComplaintStatus.AWAITING_HUMAN_INPUT);
+                logger.info(updatedItem);
+            }
+        }
+    }
+
     public enqueueComplaint = async (complaint: string) => {
         const { title, body } = extractTitleAndBody(complaint);
         const savedEmailComplaint: Email = saveEmail(title, body);
@@ -47,7 +71,8 @@ export class WorkflowService {
         const agentExtractedComplaint: AgentExtractedComplaint = await this.dataExtractionAgent.extractData(this.concatTitleWithBody(title, body));
 
         const savedComplaint: Complaint = saveComplaint(savedEmailComplaint.id, agentExtractedComplaint);
-        addComplaintToQueue(savedComplaint.id, "CREATED");
+        addComplaintToQueue(savedComplaint.id, ComplaintStatus.CREATED);
+        logger.info("New complaint was created!");
     }
 
     // public getExtractedComplaint = async (orderNumber?: number): Promise<ExtractedComplaintDto> => {
@@ -130,17 +155,27 @@ export class WorkflowService {
             }
     }
 
-    public getComplaintAssistantOutput = async (complaint: ComplaintResponseApiDto, extractedComplaint: ExtractedComplaintDto): Promise<AgentSuggestedNextStepsDto> => {
-        const title: string = complaint.data.title;
-        const email: string = complaint.data.content;
+    public getComplaintAssistantOutput = async (complaintDetails: Email, complaintId: number): Promise<AgentSuggestedNextStepsDto> => {
 
-        const agentRespose = (await this.customerComplaintAssistant.suggestNextSteps(this.concatTitleWithBody(title, email)));
+        const agentRespose = (await this.customerComplaintAssistant.suggestNextSteps(this.concatTitleWithBody(complaintDetails.title, complaintDetails.body)));
         
         const parsedResponse: AgentSuggestedNextStepsDto = AgentSuggestedNextStepsSchema.parse(agentRespose);
 
-        saveComplaintAssistantOutput(parsedResponse, extractedComplaint.id);
+        saveComplaintAssistantOutput(parsedResponse, complaintId);
         return parsedResponse;
     }
+
+    // public getComplaintAssistantOutput = async (complaint: ComplaintResponseApiDto, extractedComplaint: ExtractedComplaintDto): Promise<AgentSuggestedNextStepsDto> => {
+    //     const title: string = complaint.data.title;
+    //     const email: string = complaint.data.content;
+
+    //     const agentRespose = (await this.customerComplaintAssistant.suggestNextSteps(this.concatTitleWithBody(title, email)));
+        
+    //     const parsedResponse: AgentSuggestedNextStepsDto = AgentSuggestedNextStepsSchema.parse(agentRespose);
+
+    //     saveComplaintAssistantOutput(parsedResponse, extractedComplaint.id);
+    //     return parsedResponse;
+    // }
 
     private concatTitleWithBody(title: string, body: string){
         return title.concat(body);

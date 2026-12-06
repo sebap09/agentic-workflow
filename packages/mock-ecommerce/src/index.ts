@@ -4,9 +4,14 @@ import { ComplaintService } from './complaint-service/compliant-service.js';
 import { logger } from '@agentic-workflow/shared';
 import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
 import { type ComplaintResponseDto } from '../../mock-ecommerce/src/complaint-service/compliant-service.js';
+import cors from "cors";
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
+
+app.use(cors({
+  origin: 'http://localhost:5000', // Allow your frontend origin
+}));
 
 const complaintService = new ComplaintService();
 const mockingService = new MockingService();

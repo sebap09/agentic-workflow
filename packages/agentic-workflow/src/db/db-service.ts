@@ -1,7 +1,7 @@
-import { insertComplaintStmt,selectComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt, insertEmailStmt, insertComplaintToQueueStmt } from "./db.js";
+import { insertComplaintStmt,selectComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt, insertEmailStmt, insertComplaintToQueueStmt, selectFirstFromQueueStmt, updateItemStatusByComplaintIdStmt, selectEmailByIdStmt } from "./db.js";
 import type { AgentExtractedComplaint } from "../agents/data-extraction-agent.js";
 import { type AgentSuggestedNextStepsDto } from "../agents/customer-complaint-assistant.js";
-import type { Complaint, ComplaintAssistantOutput, Email } from "./types.js";
+import type { Complaint, ComplaintAssistantOutput, ComplaintStatus, Email, QueueItem } from "./types.js";
 
 // emails
 export function saveEmail(title: string, body: string): Email {
@@ -9,6 +9,10 @@ export function saveEmail(title: string, body: string): Email {
     title,
     body
   ) as unknown as Email;
+}
+
+export function getComplaintDetails(complaintId: number) {
+  return selectEmailByIdStmt.get(complaintId) as unknown as Email;
 }
 
 // extracted_complaints
@@ -39,18 +43,26 @@ export function getOrderNumberByComplaintId(
 }
 
 //complaint_queue
-export function addComplaintToQueue(complaintId: number, status: string): void {
+export function addComplaintToQueue(complaintId: number, status: ComplaintStatus): void {
   insertComplaintToQueueStmt.get(
     complaintId,
     status
   );
 }
 
+export function selectFirstItemFromQueue(): QueueItem {
+  return selectFirstFromQueueStmt.get() as unknown as QueueItem;
+}
+
+export function updateItemStatus(complaintId: number, status: ComplaintStatus): QueueItem {
+  return updateItemStatusByComplaintIdStmt.get(status, complaintId) as unknown as QueueItem;
+}
+
 //complaint_assistant_outputs
-export function saveComplaintAssistantOutput(suggestedNextSteps: AgentSuggestedNextStepsDto, relatedComplaintId: number): ComplaintAssistantOutput {
+export function saveComplaintAssistantOutput(suggestedNextSteps: AgentSuggestedNextStepsDto, complaintId: number): ComplaintAssistantOutput {
   const { reasoning, steps } = suggestedNextSteps;
   return insertComplaintAssistantOutputStmt.get(
-    relatedComplaintId,
+    complaintId,
     reasoning.loyaltyLevel,
     reasoning.orderTotal,
     reasoning.currency,
