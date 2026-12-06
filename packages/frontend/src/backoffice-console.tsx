@@ -38,6 +38,26 @@ const renderStep = (text?: string) => {
   );
 };
 
+const renderAgentOutput = (complaint: ComposedComplaint) => {
+  return complaint.agentOutput ? (
+    <div className="backoffice-console__card backoffice-console__subgrid">
+        <div className="backoffice-console__card">
+          <span className="backoffice-console__field-title">Created at</span>
+          <p>{complaint?.agentOutput?.created}</p>
+          <span className="backoffice-console__field-title">Loyalty</span>
+          <LoyaltyBadge level={complaint?.agentOutput?.reasoning?.loyalty} />
+          <span className="backoffice-console__field-title">Order total</span>
+          <p>{complaint?.agentOutput?.reasoning?.orderTotal} {complaint?.agentOutput?.reasoning?.currency}</p>
+        </div>
+        <div className="backoffice-console__card">
+          <p>{renderStep(complaint?.agentOutput?.steps?.firstStep)}</p>
+          <p>{renderStep(complaint?.agentOutput?.steps?.secondStep)}</p>
+          <p>{renderStep(complaint?.agentOutput?.steps?.thirdStep)}</p>
+        </div>
+      </div>
+  ) : (<div>Awaiting agent intput</div>);
+}
+
 export const BackofficeConsole = () => {
   const [complaints, setComplaints] = useState<ComposedComplaint[]>([]);
 
@@ -106,21 +126,7 @@ export const BackofficeConsole = () => {
         </div>
         <LoyaltyBadge level={complaint?.customerDetails?.loyaltyLevel} />
       </div>
-      <div className="backoffice-console__card backoffice-console__subgrid">
-        <div className="backoffice-console__card">
-          <span className="backoffice-console__field-title">Created at</span>
-          <p>{complaint?.agentOutput?.created}</p>
-          <span className="backoffice-console__field-title">Loyalty</span>
-          <LoyaltyBadge level={complaint?.agentOutput?.reasoning?.loyalty} />
-          <span className="backoffice-console__field-title">Order total</span>
-          <p>{complaint?.agentOutput?.reasoning?.orderTotal} {complaint?.agentOutput?.reasoning?.currency}</p>
-        </div>
-        <div className="backoffice-console__card">
-          <p>{renderStep(complaint?.agentOutput?.steps?.firstStep)}</p>
-          <p>{renderStep(complaint?.agentOutput?.steps?.secondStep)}</p>
-          <p>{renderStep(complaint?.agentOutput?.steps?.thirdStep)}</p>
-        </div>
-      </div>
+      {renderAgentOutput(complaint)}
     </div>
   )}
   </div>

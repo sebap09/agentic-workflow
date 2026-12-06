@@ -18,7 +18,7 @@ workflowApp.use(cors({
 workflowApp.use(express.json());
 
 const workflowService = new WorkflowService();
-workflowService.startComplaintListeningLoop(10);
+workflowService.startComplaintListeningLoop(20000);
 
 workflowApp.post('/webhooks/v1/complaint', async (req: Request, res: Response) => {
   try{

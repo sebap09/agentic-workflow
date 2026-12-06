@@ -41,25 +41,23 @@ export class WorkflowService {
         this.customerComplaintAssistant = new CustomerComplaintAssistant();
     }
 
-    public startComplaintListeningLoop = async (timeout: number) => {
+    public startComplaintListeningLoop = async (intervalMs: number = 5000) => {
         while (true) {
             const item: QueueItem = selectFirstItemFromQueue();
-            logger.info(item);
 
             if (!item){
-                //should restart the loop after timeout
-                return;
+                await new Promise((resolve) => setTimeout(resolve, intervalMs));
+                continue;
             }
+            logger.info(`First item in queue: ${JSON.stringify(item)}`);
 
-            const complaint: Email = getComplaintDetails(item.complaint_id);
-            //call customer complaint assistant
-            //save steps
-            const agentOutput: AgentSuggestedNextStepsDto = await this.getComplaintAssistantOutput(complaint, item.complaint_id);
+            const details: Email = getComplaintDetails(item.complaint_id);
+            const agentOutput: AgentSuggestedNextStepsDto = await this.getComplaintAssistantOutput(details, item.complaint_id);
 
             if (agentOutput){
                 //update status to AWAITING_HUMAN_INPUT
                 const updatedItem = updateItemStatus(item.complaint_id, ComplaintStatus.AWAITING_HUMAN_INPUT);
-                logger.info(updatedItem);
+                logger.info(`Agent output provided for item: ${JSON.stringify(updatedItem)}`);
             }
         }
     }
