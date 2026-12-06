@@ -71,7 +71,7 @@ interface AgentOutput {
   steps: Steps;
 }
 
-export interface Complaint {
+export interface ComposedComplaint {
   id: number;
   orderDetails: Order | undefined;
   customerDetails: Customer | undefined;

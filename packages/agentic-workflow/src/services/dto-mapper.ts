@@ -1,5 +1,5 @@
 import z from "zod";
-import type { ExtractedComplaint } from "../db/types.js";
+import type { Complaint } from "../db/types.js";
 
 export interface ExtractedComplaintDto {
   id: number;
@@ -44,6 +44,15 @@ const ExtractedComplaintDbToDtoSchema = z
     issueSummary: row.issue_summary,
   }));
 
- export const mapExtractedComplaintDbToDto = (extractedComplaint: ExtractedComplaint): ExtractedComplaintDto =>{
+ export const mapExtractedComplaintDbToDto = (extractedComplaint: Complaint): ExtractedComplaintDto =>{
     return ExtractedComplaintDbToDtoSchema.parse(extractedComplaint);
   }
+
+  export const NewComplaintEventSchema = z.object({
+    event: z.string(),
+    data: z.object({
+      complaint: z.string().trim().min(1)
+    })
+  });
+
+  export type NewComplaintEvent= z.infer<typeof NewComplaintEventSchema>;

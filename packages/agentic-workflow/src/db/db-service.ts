@@ -1,20 +1,20 @@
-import { insertExtractedComplaintStmt,selectExtractedComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt, insertEmailComplaintStmt } from "./db.js";
+import { insertComplaintStmt,selectComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt, insertEmailStmt, insertComplaintToQueueStmt } from "./db.js";
 import type { AgentExtractedComplaint } from "../agents/data-extraction-agent.js";
 import { type AgentSuggestedNextStepsDto } from "../agents/customer-complaint-assistant.js";
-import type { ExtractedComplaint, ComplaintAssistantOutput, EmailComplaint } from "./types.js";
+import type { Complaint, ComplaintAssistantOutput, Email } from "./types.js";
 
-// email_complaints
-export function saveIncomingEmailComplaint(title: string, body: string): EmailComplaint {
-  return insertEmailComplaintStmt.get(
+// emails
+export function saveEmail(title: string, body: string): Email {
+  return insertEmailStmt.get(
     title,
     body
-  ) as unknown as EmailComplaint;
+  ) as unknown as Email;
 }
 
 // extracted_complaints
-export function saveExtractedComplaint(emailComplaintId: number, complaint: AgentExtractedComplaint): ExtractedComplaint {
+export function saveComplaint(emailComplaintId: number, complaint: AgentExtractedComplaint): Complaint {
   const { orderNumber, isUrgent, customerDetails, issueSummary } = complaint;
-  return insertExtractedComplaintStmt.get(
+  return insertComplaintStmt.get(
     emailComplaintId,
     orderNumber,
     isUrgent,
@@ -24,11 +24,11 @@ export function saveExtractedComplaint(emailComplaintId: number, complaint: Agen
     customerDetails.prefix,
     customerDetails.phone,
     issueSummary
-  ) as unknown as ExtractedComplaint;
+  ) as unknown as Complaint;
 }
 
-export function listExtractedComplaints(): ExtractedComplaint[] {
-  return selectExtractedComplaintsStmt.all() as unknown as ExtractedComplaint[];
+export function listComplaints(): Complaint[] {
+  return selectComplaintsStmt.all() as unknown as Complaint[];
 }
 
 export function getOrderNumberByComplaintId(
@@ -36,6 +36,14 @@ export function getOrderNumberByComplaintId(
 ): string {
   const row = selectOrderNumberByComplaintId.get(complaintId) as { order_number: string };
   return row.order_number;
+}
+
+//complaint_queue
+export function addComplaintToQueue(complaintId: number, status: string): void {
+  insertComplaintToQueueStmt.get(
+    complaintId,
+    status
+  );
 }
 
 //complaint_assistant_outputs

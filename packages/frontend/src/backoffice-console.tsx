@@ -1,4 +1,4 @@
-import type { Complaint, LoyaltyLevel } from "@agentic-workflow/shared";
+import type { ComposedComplaint, LoyaltyLevel } from "@agentic-workflow/shared";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import "./backoffice-console.css";
@@ -39,12 +39,12 @@ const renderStep = (text?: string) => {
 };
 
 export const BackofficeConsole = () => {
-  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [complaints, setComplaints] = useState<ComposedComplaint[]>([]);
 
   useEffect(() => {
     const fetchComplaints = async () => {
       try {
-        const response = await axios.get<Complaint[]>('http://localhost:3000/backoffice/api/composed-complaints');
+        const response = await axios.get<ComposedComplaint[]>('http://localhost:3000/backoffice/api/composed-complaints');
         setComplaints(response.data);
         console.log(response.data);
       } catch (error) {

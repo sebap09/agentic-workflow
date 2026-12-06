@@ -12,27 +12,27 @@ export const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
-// email_complaints
+// emails
 db.exec(`
-  CREATE TABLE IF NOT EXISTS email_complaints (
+  CREATE TABLE IF NOT EXISTS emails (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     body TEXT NOT NULL
   );
 `);
 
-export const insertEmailComplaintStmt = db.prepare(`
-  INSERT INTO email_complaints (
+export const insertEmailStmt = db.prepare(`
+  INSERT INTO emails (
     title, body
   ) VALUES (?, ?)
   RETURNING *
 `);
 
-// extracted_complaints
+// complaints
 db.exec(`
-  CREATE TABLE IF NOT EXISTS extracted_complaints (
+  CREATE TABLE IF NOT EXISTS complaints (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email_complaint_id INTEGER NOT NULL REFERENCES email_complaints(id),
+    email_id INTEGER NOT NULL REFERENCES emails(id),
     order_number INTEGER NOT NULL,
     is_urgent TEXT NOT NULL,
     customer_first_name TEXT NOT NULL,
@@ -45,10 +45,10 @@ db.exec(`
   );
 `);
 
-export const selectExtractedComplaintsStmt = db.prepare(`
+export const selectComplaintsStmt = db.prepare(`
   SELECT
     id,
-    email_complaint_id,
+    email_id,
     order_number,
     is_urgent,
     customer_first_name,
@@ -58,13 +58,13 @@ export const selectExtractedComplaintsStmt = db.prepare(`
     customer_phone,
     issue_summary,
     created_at
-  FROM extracted_complaints
+  FROM complaints
   ORDER BY created_at DESC, id DESC
 `);
 
-export const insertExtractedComplaintStmt = db.prepare(`
-  INSERT INTO extracted_complaints (
-    email_complaint_id, order_number, is_urgent,
+export const insertComplaintStmt = db.prepare(`
+  INSERT INTO complaints (
+    email_id, order_number, is_urgent,
     customer_first_name, customer_surname, customer_email, customer_prefix, customer_phone,
     issue_summary
   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -74,15 +74,30 @@ export const insertExtractedComplaintStmt = db.prepare(`
 export const selectOrderNumberByComplaintId = db.prepare(`
   SELECT
     order_number
-  FROM extracted_complaints
+  FROM complaints
   WHERE id = ?
+`);
+
+//complaint_queue
+db.exec(`
+  CREATE TABLE IF NOT EXISTS complaint_queue (
+    complaint_id INTEGER PRMIARY KEY REFERENCES complaints(id),
+    status TEXT NOT NULL
+  );
+`);
+
+export const insertComplaintToQueueStmt = db.prepare(`
+  INSERT INTO complaint_queue (
+    complaint_id, status
+  ) VALUES (?, ?)
+  RETURNING *
 `);
 
 //complaint_assistant_outputs
 db.exec(`
   CREATE TABLE IF NOT EXISTS complaint_assistant_outputs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    related_complaint_id INTEGER NOT NULL REFERENCES extracted_complaints(id),
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id),
     loyalty_level TEXT NOT NULL,
     order_total REAL NOT NULL,
     currency TEXT NOT NULL,
