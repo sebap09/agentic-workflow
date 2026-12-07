@@ -1,0 +1,66 @@
+.home {
+  box-sizing: border-box;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+}
+
+.home__title {
+  margin: 0 0 2rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.home__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.75rem;
+  text-decoration: none;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.home-card:hover,
+.home-card:focus-visible {
+  border-color: #38bdf8;
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.08);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.home-card__logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+  color: #0f172a;
+  background: #e0f2fe;
+  border-radius: 0.5rem;
+}
+
+.home-card__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.home-card__text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #64748b;
+}

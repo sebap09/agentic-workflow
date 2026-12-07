@@ -56,11 +56,16 @@ export const Mailbox = () => {
             <div className="mailbox__card">
                 <div className="mailbox__toolbar">
                     <span className="mailbox__label">Incoming complaint</span>
-                    <div>
-                        <div>
-                            <label>Order number:</label>
-                            <input onChange={handleOrderNumberInput} value={orderNumber} placeholder="158983"></input>
-                        </div>
+                    <div className="mailbox__field">
+                        <label htmlFor="order-number" className="mailbox__field-label">Order number:</label>
+                        <input
+                            id="order-number"
+                            className="mailbox__input"
+                            type="number"
+                            onChange={handleOrderNumberInput}
+                            value={orderNumber}
+                            placeholder="158983"
+                        />
                     </div>
                     <button id="start" className="mailbox__button" onClick={handleOnClick}>Stream Text</button>
                 </div>
