@@ -23,7 +23,7 @@ export const loadPromptFromYamlSync = (
     for (const [key, value] of Object.entries(variables)) {
       if (value !== undefined) {
         const placeholder = `{${key}}`;
-        promptTemplate = promptTemplate.replaceAll(placeholder, String(value));
+        promptTemplate = promptTemplate.split(placeholder).join(String(value));
       }
     }
   }

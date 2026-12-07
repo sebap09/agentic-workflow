@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "npm run dev -w agentic-workflow",
     "mock-ecommerce": "npm run dev -w mock-ecommerce",
-    "frontend": "npm run dev -w frontend",
-    "db:view": "npm run db:view -w agentic-workflow"
+    "frontend": "npm run dev -w frontend"
   }
 }

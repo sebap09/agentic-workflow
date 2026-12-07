@@ -43,5 +43,6 @@ export interface ComplaintAssistantOutput {
 
 export enum ComplaintStatus {
   CREATED = 'CREATED',
-  AWAITING_HUMAN_INPUT = 'AWAITING_HUMAN_INPUT'
+  AWAITING_HUMAN_INPUT = 'AWAITING_HUMAN_INPUT',
+  FAILED = 'FAILED'
 }

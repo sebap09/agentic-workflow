@@ -74,7 +74,6 @@ export const BackofficeConsole = () => {
       try {
         const data = await backofficeApi.getComposedComplaints();
         setComplaints(data);
-        console.log(data);
       } catch (error) {
         console.error('Error fetching complaints:', error);
       }

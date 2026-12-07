@@ -6,15 +6,17 @@ import { type NewComplaintEvent, NewComplaintEventSchema } from './services/dto-
 import cors from 'cors';
 
 const workflowApp = express();
-const WORKFLOW_APP_PORT = 3000;
+const WORKFLOW_APP_PORT = Number(process.env.PORT ?? 3000);
 
 workflowApp.use(cors({
-  origin: 'http://localhost:5000',
+  origin: process.env.CORS_ORIGIN ?? 'http://localhost:5000',
 }));
 workflowApp.use(express.json());
 
 const workflowService = new WorkflowService();
-workflowService.startComplaintListeningLoop(20000);
+workflowService.startComplaintListeningLoop(20000).catch((error) => {
+  logger.error(`Complaint listening loop stopped unexpectedly: ${error instanceof Error ? error.message : String(error)}`);
+});
 
 workflowApp.post('/webhooks/v1/complaint', async (req: Request, res: Response) => {
   try{
@@ -25,7 +27,7 @@ workflowApp.post('/webhooks/v1/complaint', async (req: Request, res: Response) =
     const event: NewComplaintEvent = parsed.data;
     await workflowService.enqueueComplaint(event.data.complaint);
 
-    return res.status(200);
+    return res.status(200).end();
   } catch (error) {
     logger.error(error);
     res.status(500).json({

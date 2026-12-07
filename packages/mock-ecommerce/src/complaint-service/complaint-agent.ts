@@ -38,7 +38,6 @@ export class ComplaintAgent {
       const result = await this.agentClient.parseMessage(params);
 
       if (!result || !result.parsed_output) {
-        console.log(result)
         throw new Error("Failed to parse complaint: LLM returned an empty or invalid response.");
       }
 
@@ -57,8 +56,6 @@ export class ComplaintAgent {
     }
 
     private injectOrderData = (orderData: string): string => {
-      const prompt = loadPrompt("customer-complaint-agent-based-on-mocked-order", { supplied_order_data: orderData });
-      console.log(prompt);
-      return prompt;
+      return loadPrompt("customer-complaint-agent-based-on-mocked-order", { supplied_order_data: orderData });
     }
 }

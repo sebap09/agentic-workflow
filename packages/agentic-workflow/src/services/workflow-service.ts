@@ -22,22 +22,43 @@ export class WorkflowService {
     }
 
     public startComplaintListeningLoop = async (intervalMs: number = 5000) => {
+        const sleep = () => new Promise((resolve) => setTimeout(resolve, intervalMs));
+
         while (true) {
-            const item: QueueItem = selectFirstItemFromQueue();
+            let item: QueueItem | undefined;
 
-            if (!item){
-                await new Promise((resolve) => setTimeout(resolve, intervalMs));
-                continue;
-            }
-            logger.info(`First item in queue: ${JSON.stringify(item)}`);
+            try {
+                item = selectFirstItemFromQueue();
 
-            const details: Email = getComplaintDetails(item.complaint_id);
-            const agentOutput: AgentSuggestedNextStepsDto = await this.getComplaintAssistantOutput(details, item.complaint_id);
+                if (!item){
+                    await sleep();
+                    continue;
+                }
+                logger.info(`First item in queue: ${JSON.stringify(item)}`);
 
-            if (agentOutput){
-                //update status to AWAITING_HUMAN_INPUT
-                const updatedItem = updateItemStatus(item.complaint_id, ComplaintStatus.AWAITING_HUMAN_INPUT);
-                logger.info(`Agent output provided for item: ${JSON.stringify(updatedItem)}`);
+                const details: Email = getComplaintDetails(item.complaint_id);
+                const agentOutput: AgentSuggestedNextStepsDto = await this.getComplaintAssistantOutput(details, item.complaint_id);
+
+                if (agentOutput){
+                    //update status to AWAITING_HUMAN_INPUT
+                    const updatedItem = updateItemStatus(item.complaint_id, ComplaintStatus.AWAITING_HUMAN_INPUT);
+                    logger.info(`Agent output provided for item: ${JSON.stringify(updatedItem)}`);
+                }
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                logger.error(`Failed to process queue item ${item?.complaint_id ?? 'unknown'}: ${message}`);
+
+                // Mark the item as FAILED so it is not selected again and does not block the queue.
+                if (item) {
+                    try {
+                        updateItemStatus(item.complaint_id, ComplaintStatus.FAILED);
+                    } catch (statusError) {
+                        logger.error(`Could not mark queue item ${item.complaint_id} as FAILED: ${statusError instanceof Error ? statusError.message : String(statusError)}`);
+                    }
+                }
+
+                // Back off before the next iteration so a persistent error (e.g. DB or API outage) does not spin.
+                await sleep();
             }
         }
     }
@@ -45,7 +66,7 @@ export class WorkflowService {
     public enqueueComplaint = async (complaint: string) => {
         const { title, body } = extractTitleAndBody(complaint);
         const savedEmailComplaint: Email = saveEmail(title, body);
-        logger.info(savedEmailComplaint);
+        logger.info(`Saved email ${savedEmailComplaint.id}`);
         const agentExtractedComplaint: AgentExtractedComplaint = await this.dataExtractionAgent.extractData(this.concatTitleWithBody(title, body));
 
         const savedComplaint: Complaint = saveComplaint(savedEmailComplaint.id, agentExtractedComplaint);

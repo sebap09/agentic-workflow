@@ -66,8 +66,7 @@ export class AnthropicClient implements AgentClient {
 
     //tool loop
     while (true) {
-      logger.info(`Params for agent call nr ${++numberOfIterations}`);
-      logger.info(params);
+      logger.info(`Agent call nr ${++numberOfIterations} (model: ${params.model})`);
       params.messages = messages;
       const response = await this.sendMessageWithTools(params);
 
@@ -98,8 +97,7 @@ export class AnthropicClient implements AgentClient {
 
         try {
           const result = await handler(block.input);
-          logger.info("Tool result: ");
-          logger.info(result);
+          logger.debug(`Tool ${block.name} completed`);
 
           toolResults.push({
             type: "tool_result",

@@ -30,7 +30,7 @@ export class ComplaintService {
 
     getComplaint = async (orderData?: string) => {
         const complaint: ComplaintEmail = await this.complaintAgent.generateComplaint(orderData);
-        logger.info(complaint);
+        logger.info(`Generated complaint: "${complaint.title}"`);
         
         return ComplaintResponseSchema.parse(complaint);
     }

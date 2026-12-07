@@ -10,7 +10,7 @@ const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
 
 app.use(cors({
-  origin: 'http://localhost:5000',
+  origin: process.env.CORS_ORIGIN ?? 'http://localhost:5000',
 }));
 
 const complaintService = new ComplaintService();
@@ -18,14 +18,15 @@ const mockingService = new MockingService();
 
 app.get('/complaint', async (req: Request, res: Response) => {
   try{
-    const orderNumber = Number(req.query.order);
-    if (orderNumber && Number.isNaN(orderNumber)) {
-      return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
+    const rawOrder = req.query.order;
+    const orderNumber = Number(rawOrder);
+    if (rawOrder !== undefined && !Number.isInteger(orderNumber)) {
+      return res.status(400).json({ success: false, message: 'Query param "order" must be an integer' });
     }
 
     let orderData;
 
-    if (orderNumber) {
+    if (rawOrder !== undefined) {
       const order = mockingService.findOrderByOrderNumber(orderNumber);
       const customer = mockingService.findCustomerRelatedToOrder(orderNumber);
 
@@ -46,14 +47,15 @@ app.get('/complaint', async (req: Request, res: Response) => {
 
 app.get('/streamed-complaint', async (req: Request, res: Response) => {
   try{
-    const orderNumber = Number(req.query.order);
-    if (orderNumber && Number.isNaN(orderNumber)) {
-      return res.status(400).json({ success: false, message: 'Query param "order" must be a number' });
+    const rawOrder = req.query.order;
+    const orderNumber = Number(rawOrder);
+    if (rawOrder !== undefined && !Number.isInteger(orderNumber)) {
+      return res.status(400).json({ success: false, message: 'Query param "order" must be an integer' });
     }
 
     let orderData;
 
-    if (orderNumber) {
+    if (rawOrder !== undefined) {
       const order = mockingService.findOrderByOrderNumber(orderNumber);
       const customer = mockingService.findCustomerRelatedToOrder(orderNumber);
 
@@ -139,5 +141,5 @@ app.get('/orders/:orderNumber/customer', (req: Request<{ orderNumber: string }>,
 });
 
 app.listen(PORT, () => {
-  console.log(`Mock e-commerce API running on http://localhost:${PORT}`);
+  logger.info(`Mock e-commerce API running on http://localhost:${PORT}`);
 });
