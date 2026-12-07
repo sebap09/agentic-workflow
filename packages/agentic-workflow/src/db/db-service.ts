@@ -1,4 +1,4 @@
-import { insertComplaintStmt,selectComplaintsStmt,selectOrderNumberByComplaintId, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt, insertEmailStmt, insertComplaintToQueueStmt, selectFirstFromQueueStmt, updateItemStatusByComplaintIdStmt, selectEmailByIdStmt } from "./db.js";
+import { insertComplaintStmt,selectComplaintsStmt, insertComplaintAssistantOutputStmt, selectComplaintAssistantOutputByComplaintIdStmt, insertEmailStmt, insertComplaintToQueueStmt, selectFirstFromQueueStmt, updateItemStatusByComplaintIdStmt, selectEmailByIdStmt } from "./db.js";
 import type { AgentExtractedComplaint } from "../agents/data-extraction-agent.js";
 import { type AgentSuggestedNextStepsDto } from "../agents/customer-complaint-assistant.js";
 import type { Complaint, ComplaintAssistantOutput, ComplaintStatus, Email, QueueItem } from "./types.js";
@@ -33,13 +33,6 @@ export function saveComplaint(emailComplaintId: number, complaint: AgentExtracte
 
 export function listComplaints(): Complaint[] {
   return selectComplaintsStmt.all() as unknown as Complaint[];
-}
-
-export function getOrderNumberByComplaintId(
-  complaintId: number
-): string {
-  const row = selectOrderNumberByComplaintId.get(complaintId) as { order_number: string };
-  return row.order_number;
 }
 
 //complaint_queue

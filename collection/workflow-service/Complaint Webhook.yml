@@ -10,8 +10,10 @@ http:
     type: json
     data: |-
       {
-        "title": "",
-        "body": ""
+        "event": "complaint.created",
+        "data": {
+          "complaint": ""
+        }
       }
   auth: inherit
 

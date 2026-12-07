@@ -64,7 +64,7 @@ export const BackofficeConsole = () => {
   useEffect(() => {
     const fetchComplaints = async () => {
       try {
-        const response = await axios.get<ComposedComplaint[]>('http://localhost:3000/backoffice/api/composed-complaints');
+        const response = await axios.get<ComposedComplaint[]>('http://localhost:3000/backoffice/api/v1/composed-complaints');
         setComplaints(response.data);
         console.log(response.data);
       } catch (error) {

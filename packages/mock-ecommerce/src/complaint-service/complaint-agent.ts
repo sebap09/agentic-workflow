@@ -1,4 +1,4 @@
-import { AnthropicClient, loadPromptFromYamlSync, logger, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
+import { AnthropicClient, loadPromptFromYamlSync, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
 import { fileURLToPath } from "url";
 import { z } from 'zod';
 import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';

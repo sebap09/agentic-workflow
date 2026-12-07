@@ -5,15 +5,11 @@ export interface AgentClient {
     runWithTools: (params: AgentParams, toolHandlers: ToolHandlers) => any;
 }
 
-export interface PromptVariables {
-  language: string;
-}
-
 export interface AgentParams {
     systemPrompt: string;
     maxTokens: number;
     model: string;
-    messages: any;
+    messages?: any;
     outputConfigZodSchema?: any;
     tools?: any;
 }

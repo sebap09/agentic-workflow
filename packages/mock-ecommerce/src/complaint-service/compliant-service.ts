@@ -5,7 +5,7 @@ import { type ComplaintEmail } from "./complaint-agent.js";
 import { ComplaintEmailSchema } from './complaint-agent.js';
 import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
 
-export const ComplaintResponseSchema = ComplaintEmailSchema
+const ComplaintResponseSchema = ComplaintEmailSchema
     .transform((data) => {
         return {
             success: true,

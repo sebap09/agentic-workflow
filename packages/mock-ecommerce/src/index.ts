@@ -1,5 +1,5 @@
 import { MockingService } from './mocking-service/mocking-service.js';
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Request, type Response } from 'express';
 import { ComplaintService } from './complaint-service/compliant-service.js';
 import { logger } from '@agentic-workflow/shared';
 import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
@@ -10,7 +10,7 @@ const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
 
 app.use(cors({
-  origin: 'http://localhost:5000', // Allow your frontend origin
+  origin: 'http://localhost:5000',
 }));
 
 const complaintService = new ComplaintService();
@@ -101,7 +101,6 @@ app.get('/customers', (_req: Request, res: Response) => {
   res.json(mockingService.findAllCustomers());
 });
 
-  // Looked up by email, the same key DataExtractionAgent.extractData(email) uses.
 app.get('/customers/by-email/:email', (req: Request<{ email: string }>, res: Response) => {
   const customer = mockingService.findCustomerByEmail(req.params.email);
   if (!customer) {

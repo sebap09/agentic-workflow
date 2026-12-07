@@ -7,7 +7,7 @@ const DB_PATH = process.env.DB_PATH ?? fileURLToPath(new URL('../../data/app.db'
 
 mkdirSync(dirname(DB_PATH), { recursive: true });
 
-export const db = new DatabaseSync(DB_PATH);
+const db = new DatabaseSync(DB_PATH);
 
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
@@ -77,13 +77,6 @@ export const insertComplaintStmt = db.prepare(`
     issue_summary
   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   RETURNING *
-`);
-
-export const selectOrderNumberByComplaintId = db.prepare(`
-  SELECT
-    order_number
-  FROM complaints
-  WHERE id = ?
 `);
 
 //complaint_queue

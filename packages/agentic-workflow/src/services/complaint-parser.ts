@@ -1,4 +1,4 @@
-export interface ParsedMessage {
+interface ParsedMessage {
   title: string;
   body: string;
 }

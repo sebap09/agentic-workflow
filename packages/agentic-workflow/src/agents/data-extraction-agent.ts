@@ -1,4 +1,4 @@
-import { AnthropicClient, loadPromptFromYamlSync, logger, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
+import { AnthropicClient, loadPromptFromYamlSync, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
 import { fileURLToPath } from "url";
 import { z } from "zod";
 
@@ -22,7 +22,6 @@ export class DataExtractionAgent {
     readonly systemPrompt: string;
     readonly maxTokens: number = 2000;
     readonly model: string = "claude-haiku-5-5";
-    readonly messages: any;
     readonly outputConfigZodSchema: any;
     
     constructor(){
