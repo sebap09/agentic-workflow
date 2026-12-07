@@ -1,6 +1,6 @@
-import { AnthropicClient, loadPromptFromYamlSync, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
-import { fileURLToPath } from "url";
+import { AnthropicClient, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
 import { z } from "zod";
+import { loadPrompt } from "../prompt-loader.js";
 import { fetchOrderDetailsTool } from "../tools/search-order.js";
 import { type ToolHandler } from "@agentic-workflow/shared";
 import { OrderDetailsInputSchema, getOrderDetailsByOrderNumber } from "../tools/search-order.js";
@@ -30,7 +30,7 @@ export class CustomerComplaintAssistant {
     readonly outputConfigZodSchema: any;
     
     constructor(){
-        this.systemPrompt = loadPromptFromYamlSync("customer-complaint-assistant", { language: "English" }, fileURLToPath(new URL("../prompts", import.meta.url)));
+        this.systemPrompt = loadPrompt("customer-complaint-assistant");
     
         this.agentClient = new AnthropicClient();
         this.outputConfigZodSchema = AgentSuggestedNextStepsSchema;

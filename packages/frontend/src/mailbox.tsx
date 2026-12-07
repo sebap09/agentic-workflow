@@ -1,20 +1,64 @@
 import { useState } from "react";
 import "./mailbox.css";
-import axios from "axios";
+import { webhooksApi } from "./api/webhooks-api";
+import { MOCK_ECOMMERCE_URL, endpoints } from "./api/urls";
 
 const callWebhook = async (complaint: string) => {
     try {
-        const payload = {
-            "event": "complaint.created",
-            "data": {
-                "complaint": complaint
-            }
-        }
-        console.log(payload);
-        const response = await axios.post('http://localhost:3000/webhooks/v1/complaint', payload);
+        await webhooksApi.postComplaintCreated(complaint);
     } catch (error) {
         console.error('Error calling webhook:', error);
     }
+}
+
+// Wraps fetch: builds the URL, checks the response and returns the raw body stream.
+const fetchStream = async (path: string): Promise<ReadableStream<Uint8Array>> => {
+    const response = await fetch(`${MOCK_ECOMMERCE_URL}${path}`);
+
+    if (!response.ok || !response.body) {
+        throw new Error(`Error HTTP: ${response.status}`);
+    }
+
+    return response.body;
+}
+
+// Reads a byte stream as UTF-8 text, calling onChunk for each decoded piece.
+// Resolves with the full accumulated text.
+const readTextStream = async (
+    body: ReadableStream<Uint8Array>,
+    onChunk: (chunk: string) => void,
+): Promise<string> => {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+
+    while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        // stream: true ensures multi-byte characters aren't split mid-chunk
+        const chunk = decoder.decode(value, { stream: true });
+        text += chunk;
+        onChunk(chunk);
+    }
+
+    // Flush any bytes still buffered in the decoder
+    const tail = decoder.decode();
+    if (tail) {
+        text += tail;
+        onChunk(tail);
+    }
+
+    return text;
+}
+
+// Streams the complaint for an order, forwarding each chunk to onChunk.
+// Resolves with the complete complaint text.
+const streamComplaint = async (
+    orderNumber: number,
+    onChunk: (chunk: string) => void,
+): Promise<string> => {
+    const body = await fetchStream(`${endpoints.stream.streamedComplaint}?order=${orderNumber}`);
+    return readTextStream(body, onChunk);
 }
 
 export const Mailbox = () => {
@@ -24,23 +68,11 @@ export const Mailbox = () => {
     const handleOnClick = async () => {
         try {
             setMail('');
-            const response = await fetch(`http://localhost:4000/streamed-complaint?order=${orderNumber}`);
+            const complaint = await streamComplaint(orderNumber, (chunk) => {
+                setMail((mail) => mail + chunk);
+            });
 
-            if (!response.ok || !response.body) {
-                throw new Error(`Błąd HTTP: ${response.status}`);
-            }
-
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-
-            while (true) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                // stream: true ensures multi-byte characters aren't split mid-chunk
-                setMail((mail) => mail + decoder.decode(value, { stream: true }));
-            }
-
-            await callWebhook(mail);
+            await callWebhook(complaint);
         } catch (error) {
             console.error('Error streaming complaint mail:', error);
         }

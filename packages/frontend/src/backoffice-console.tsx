@@ -1,6 +1,6 @@
 import type { ComposedComplaint, LoyaltyLevel } from "@agentic-workflow/shared";
-import axios from "axios";
 import { useEffect, useState } from "react";
+import { backofficeApi } from "./api/backoffice-api";
 import "./backoffice-console.css";
 
 const LOYALTY_LABELS: Record<LoyaltyLevel, string> = {
@@ -38,6 +38,14 @@ const renderStep = (text?: string) => {
   );
 };
 
+const AwaitingAgentOutput = () => (
+  <div className="backoffice-console__card backoffice-console__subgrid">
+    <div className="backoffice-console__card backoffice-console__placeholder">
+      <p className="backoffice-console__muted">Agent output is not yet available.</p>
+    </div>
+  </div>
+);
+
 const renderAgentOutput = (complaint: ComposedComplaint) => {
   return complaint.agentOutput ? (
     <div className="backoffice-console__card backoffice-console__subgrid">
@@ -55,7 +63,7 @@ const renderAgentOutput = (complaint: ComposedComplaint) => {
           <p>{renderStep(complaint?.agentOutput?.steps?.thirdStep)}</p>
         </div>
       </div>
-  ) : (<div>Awaiting agent intput</div>);
+  ) : (<AwaitingAgentOutput />);
 }
 
 export const BackofficeConsole = () => {
@@ -64,9 +72,9 @@ export const BackofficeConsole = () => {
   useEffect(() => {
     const fetchComplaints = async () => {
       try {
-        const response = await axios.get<ComposedComplaint[]>('http://localhost:3000/backoffice/api/v1/composed-complaints');
-        setComplaints(response.data);
-        console.log(response.data);
+        const data = await backofficeApi.getComposedComplaints();
+        setComplaints(data);
+        console.log(data);
       } catch (error) {
         console.error('Error fetching complaints:', error);
       }

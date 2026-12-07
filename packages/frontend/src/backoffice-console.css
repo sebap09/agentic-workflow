@@ -60,6 +60,11 @@
   gap: 1rem;
 }
 
+/* Placeholder shown in the Agent column when no output exists yet: spans both sub-columns */
+.backoffice-console__placeholder {
+  grid-column: 1 / -1;
+}
+
 /* Agent column cards (reasoning details, suggested steps): roomier padding
    and more space between the detail fields */
 .backoffice-console__row > .backoffice-console__subgrid > .backoffice-console__card {

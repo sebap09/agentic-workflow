@@ -1,7 +1,7 @@
-import { AnthropicClient, loadPromptFromYamlSync, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
-import { fileURLToPath } from "url";
+import { AnthropicClient, type AgentClient, type AgentParams } from "@agentic-workflow/shared";
 import { z } from 'zod';
 import { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream.js';
+import { loadPrompt } from "./prompt-loader.js";
 
 export const ComplaintEmailSchema = z.object({
     title: z.string(),
@@ -19,7 +19,7 @@ export class ComplaintAgent {
     readonly outputConfigZodSchema: any;
 
     constructor(){
-        this.systemPrompt = loadPromptFromYamlSync("customer-complaint-agent", { language: "Polish" }, fileURLToPath(new URL(".", import.meta.url)));
+        this.systemPrompt = loadPrompt("customer-complaint-agent");
 
         this.agentClient = new AnthropicClient();
         this.messages = [{"role": "user", "content": "Begin"}];
@@ -57,7 +57,7 @@ export class ComplaintAgent {
     }
 
     private injectOrderData = (orderData: string): string => {
-      const prompt = loadPromptFromYamlSync("customer-complaint-agent-based-on-mocked-order", { language: "Polish", supplied_order_data: orderData }, fileURLToPath(new URL(".", import.meta.url)));
+      const prompt = loadPrompt("customer-complaint-agent-based-on-mocked-order", { supplied_order_data: orderData });
       console.log(prompt);
       return prompt;
     }

@@ -12,7 +12,7 @@ content: |
   </context>
 
   <rules>
-    1. You respond to the user in the language: {language}.
+    1. You respond to the user in english language.
     2. Do not use profanity or toxic language.
     3. LOWEST_BOUND: bronze level customer loyalty
     4. MIDDLE_BOUND: silver level customer loyalty OR (bronze level customer loyalty, but order total > 300 PLN)
