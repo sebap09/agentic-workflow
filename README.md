@@ -196,6 +196,7 @@ agentic-workflow/
 │   │   │   ├── db/                # SQLite access (db.ts), queue service (db-service.ts), types
 │   │   │   ├── prompt-loader.ts   # Loads and validates the YAML prompts
 │   │   │   └── index.ts           # API routes and background queue worker startup
+│   │   ├── test/                  # node:test suites (parser, DTO schema, prompt loader, SQLite queue)
 │   │   ├── data/                  # SQLite database file (created at runtime)
 │   │   ├── .env.template          # Template for ANTHROPIC_API_KEY, PORT, CORS_ORIGIN, DB_PATH
 │   │   └── tsconfig.json
@@ -272,11 +273,28 @@ The mock store reads environment variables from the shell and does not load `.en
 | `VITE_BACKEND_BASE_URL` | frontend `.env` | `http://localhost:3000` | Workflow API URL |
 | `VITE_MOCK_ECOMMERCE_URL` | frontend `.env` | `http://localhost:4000` | Mock store URL |
 
+### Tests
+
+The workflow API has a small test suite built on Node's built-in `node:test` runner, so it needs no extra dependencies and no API key. The tests run TypeScript directly through `tsx`.
+
+```bash
+npm test -w agentic-workflow
+```
+
+What is covered:
+
+- **Complaint parsing** (`complaint-parser.ts`): splitting the `Subject:` header from the body, including Markdown bold, CRLF line endings, and missing blank lines.
+- **Webhook validation** (`dto-mapper.ts`): the zod schema that accepts or rejects the `new_complaint` payload.
+- **Prompt loading** (`prompt-loader.ts`, `loadPromptFromYamlSync`): `{placeholder}` substitution and loading the real YAML prompts.
+- **Complaint queue** (`db-service.ts`): a real SQLite database in a temporary directory (via `DB_PATH`). It checks the `CREATED` → `AWAITING_HUMAN_INPUT` transition and storing the assistant output.
+
+What is not covered yet: the tool-use loop in `AnthropicClient.runWithTools` (including the 10-iteration cap), the Express routes in `index.ts`, the agents themselves, and the frontend. The agents call the Anthropic API, so testing them properly needs a mocked client.
+
 ## Status and limitations
 
 This is a portfolio project. It is not deployed and is not meant for production use.
 
-- **No automated tests yet.**
+- **Limited test coverage.** Unit and queue tests exist for the workflow API (see [Tests](#tests)). The agent tool loop, HTTP routes, and frontend are not tested.
 - **No authentication or authorization.** The backoffice is open to anyone who can reach it.
 - **No deployment.** It runs only locally, with the three services started by hand.
 - **Costs.** Every complaint and every mock email generation calls the Anthropic API and uses a paid API key.
