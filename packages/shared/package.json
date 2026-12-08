@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "license": "ISC",
+  "author": "Sebastian Pigulski",
+  "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
     "pino": "^10.4.0",

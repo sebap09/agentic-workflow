@@ -1,15 +1,15 @@
 {
   "name": "agentic-workflow",
   "version": "1.0.0",
-  "description": "",
+  "description": "Workflow API: LLM extraction and assistant agents, SQLite queue and background worker for customer complaints.",
   "type": "module",
   "scripts": {
     "dev": "tsx --watch src/index.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Sebastian Pigulski",
+  "license": "MIT",
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

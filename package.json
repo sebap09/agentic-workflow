@@ -1,6 +1,9 @@
 {
   "name": "agentic-workflow-monorepo",
   "version": "1.0.0",
+  "description": "AI-assisted customer complaint handling: LLM agents extract complaint data and propose next steps for a human to approve.",
+  "author": "Sebastian Pigulski",
+  "license": "MIT",
   "private": true,
   "workspaces": [
     "packages/*"
