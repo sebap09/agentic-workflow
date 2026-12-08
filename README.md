@@ -19,7 +19,7 @@ The repository is a monorepo with a mock e-commerce backend, a workflow backend,
 ## What it demonstrates
 
 - **Structured extraction.** A data-extraction agent turns free-text email into a typed record (order number, urgency, customer details, issue summary). Output is validated with Zod through the Anthropic SDK's structured output support.
-- **Tool use.** The assistant agent is given two tools, `fetchOrderDetailsTool` and `fetchCustomerDetailsTool`, and decides which to call. A small loop in the shared client (`packages/shared/src/anthropic-client.ts`) executes tool calls and returns results or errors to the model until it produces a final answer.
+- **Tool use.** The assistant agent is given two tools, `fetchOrderDetailsTool` and `fetchCustomerDetailsTool`, and decides which to call. A small loop in the shared client (`packages/shared/src/anthropic-client.ts`) executes tool calls and returns results or errors to the model until it produces a final answer. The loop is capped at 10 iterations, so a model that keeps calling tools cannot run up the API bill. Exceeding the cap throws an error, and the queue item is marked `FAILED`.
 - **Business rules in prompts.** Next-step recommendations depend on loyalty tier and order value. These rules live in versioned YAML prompt files (`packages/agentic-workflow/src/prompts/`), not in code.
 - **Human in the loop.** The agent never acts on the customer's behalf. It writes suggestions and the complaint moves to `AWAITING_HUMAN_INPUT` for a person to decide.
 - **Asynchronous queue with failure handling.** Complaints are queued in SQLite and processed by a background loop. A failed item is marked `FAILED` so it cannot block the queue, and the loop backs off after errors.
@@ -126,7 +126,9 @@ sequenceDiagram
 ```mermaid
 flowchart TB
     Start(["Complaint text"]) --> Init["messages = [user: complaint]"]
-    Init --> Call["Call model with tools<br/>and output schema"]
+    Init --> Limit{"Iterations > 10?"}
+    Limit -- "yes" --> ErrLimit["Throw: loop limit exceeded<br/>(item marked FAILED)"]
+    Limit -- "no" --> Call["Call model with tools<br/>and output schema"]
     Call --> Append["Append assistant response<br/>to messages"]
     Append --> Check{"Response contains<br/>tool_use blocks?"}
     Check -- "no" --> Final["Return parsed output"]
@@ -138,7 +140,7 @@ flowchart TB
     Ok -- "yes" --> ResOk["tool_result: JSON output"]
     Ok -- "no" --> ErrRun["tool_result: is_error<br/>error message"]
     ErrUnknown & ResOk & ErrRun --> Collect["Append tool_results<br/>as user message"]
-    Collect --> Call
+    Collect --> Limit
 
     Run -. "fetchOrderDetailsTool<br/>fetchCustomerDetailsTool" .-> Mock["Mock e-commerce<br/>(port 4000)"]
 ```

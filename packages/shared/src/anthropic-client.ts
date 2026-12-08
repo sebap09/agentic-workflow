@@ -7,6 +7,8 @@ import type { MessageStream } from "@anthropic-ai/sdk/lib/MessageStream.mjs";
 import type { Message } from "@anthropic-ai/sdk/resources/messages.mjs";
 import { type ToolHandlers } from "./interfaces.js";
 
+const MAX_TOOL_ITERATIONS = 10;
+
 export class AnthropicClient implements AgentClient {
   readonly anthropicClient: Anthropic;
 
@@ -66,7 +68,13 @@ export class AnthropicClient implements AgentClient {
 
     //tool loop
     while (true) {
-      logger.info(`Agent call nr ${++numberOfIterations} (model: ${params.model})`);
+      if (++numberOfIterations > MAX_TOOL_ITERATIONS) {
+        throw new Error(
+          `Tool loop exceeded ${MAX_TOOL_ITERATIONS} iterations (model: ${params.model})`
+        );
+      }
+
+      logger.info(`Agent call nr ${numberOfIterations} (model: ${params.model})`);
       params.messages = messages;
       const response = await this.sendMessageWithTools(params);
 
